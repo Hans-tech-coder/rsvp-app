@@ -123,7 +123,7 @@ export function RsvpCtaEditor({ eventId }: { eventId: string }) {
   }
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-20">
+    <div className="max-w-4xl mx-auto space-y-8">
       <div className="flex justify-between items-end">
         <div>
           <h2 className="text-2xl font-bold text-gray-900 dark:text-zinc-100">RSVP Call to Action</h2>

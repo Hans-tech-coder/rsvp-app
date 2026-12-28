@@ -145,8 +145,8 @@ function ContentManager({ eventId }: { eventId: string }) {
           </div>
         </div>
 
-        {/* Main Content Area: editors lay out by its width (container queries), as in the builder drawer. */}
-        <div className="@container flex-1 p-6 lg:p-8 overflow-y-auto bg-white dark:bg-zinc-900">
+        {/* Main Content Area: editors lay out by its width (container queries), as in the builder drawer. No bottom padding: the sticky save bar would stop above it and leave a gap. */}
+        <div className="@container flex-1 px-6 lg:px-8 pt-6 lg:pt-8 overflow-y-auto bg-white dark:bg-zinc-900">
           <UnsavedChangesProvider value={setDirty}>
           <ContentPageProvider value={pageHooks}>
           <div key={editorKey}>

@@ -117,7 +117,7 @@ export function SiteTextEditor({ eventId }: { eventId: string }) {
     .filter(group => group.fields.length > 0);
 
   return (
-    <div className="max-w-4xl mx-auto space-y-8 pb-20">
+    <div className="max-w-4xl mx-auto space-y-8">
       <div>
         <h2 className="text-2xl font-bold text-gray-900 dark:text-zinc-100">Site Text</h2>
         <p className="text-gray-500 dark:text-zinc-400 mt-1">
