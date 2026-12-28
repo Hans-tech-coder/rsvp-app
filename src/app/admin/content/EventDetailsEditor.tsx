@@ -57,6 +57,7 @@ export function EventDetailsEditor({ eventId }: { eventId: string }) {
   const draft = useContentDraft(eventId, 'details');
   const loadDraft = draft.load;
   const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [uploadingVenueId, setUploadingVenueId] = useState<string | null>(null);
   const [venueToDelete, setVenueToDelete] = useState<number | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -181,6 +182,21 @@ export function EventDetailsEditor({ eventId }: { eventId: string }) {
     }
   };
 
+  // By id, not index: the cards can be reordered while the upload runs
+  const handleVenueImageUpload = async (venueId: string, file: File) => {
+    setUploadingVenueId(venueId);
+    try {
+      const url = await uploadImage(eventId, file, 'images/venue', { maxDimension: 1600 });
+      setData(prev => ({ ...prev, venues: prev.venues.map(v => (v.id === venueId ? { ...v, image: url } : v)) }));
+      setSaved(false);
+    } catch (err) {
+      console.error('Error uploading venue image:', err);
+      alert(err instanceof Error ? err.message : 'Failed to upload image. Please try again.');
+    } finally {
+      setUploadingVenueId(null);
+    }
+  };
+
   const handleRemoveImage = () => {
     setData(prev => ({ ...prev, orderOfEventsImage: '' }));
     setSaved(false);
@@ -277,6 +293,9 @@ export function EventDetailsEditor({ eventId }: { eventId: string }) {
                   index={index}
                   onChange={updateVenue}
                   onRemove={setVenueToDelete}
+                  onImageUpload={handleVenueImageUpload}
+                  uploading={uploadingVenueId === venue.id}
+                  uploadDisabled={uploadingVenueId !== null}
                 />
               ))}
             </SortableContext>
@@ -347,7 +366,7 @@ export function EventDetailsEditor({ eventId }: { eventId: string }) {
         </div>
       </div>
 
-      <EditorSaveBar draft={draft} doc={data} merge hasChanges={hasChanges} saving={saving} saved={saved} busy={isUploadingImage} onUndo={handleUndo} onRestore={handleRestore} onSave={handleSave} />
+      <EditorSaveBar draft={draft} doc={data} merge hasChanges={hasChanges} saving={saving} saved={saved} busy={isUploadingImage || uploadingVenueId !== null} onUndo={handleUndo} onRestore={handleRestore} onSave={handleSave} />
 
       <AdminModal
         isOpen={venueToDelete !== null}
@@ -368,11 +387,17 @@ function SortableVenue({
   index,
   onChange,
   onRemove,
+  onImageUpload,
+  uploading,
+  uploadDisabled,
 }: {
   venue: Venue;
   index: number;
   onChange: (index: number, field: keyof Venue, value: string) => void;
   onRemove: (index: number) => void;
+  onImageUpload: (venueId: string, file: File) => void;
+  uploading: boolean;
+  uploadDisabled: boolean;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: venue.id });
 
@@ -420,6 +445,46 @@ function SortableVenue({
             <Trash2 className="w-4 h-4" />
           </button>
         </div>
+      </div>
+
+      <div className="space-y-2">
+        <span className="block text-sm font-medium text-gray-700 dark:text-zinc-300">Card Image (optional)</span>
+        {venue.image && (
+          <img
+            src={venue.image}
+            alt={venue.title || 'Venue'}
+            className="w-full max-w-md aspect-[16/10] object-cover rounded-lg border border-gray-200 dark:border-zinc-800"
+          />
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <label className={`inline-flex items-center gap-2 px-4 py-2 border border-gray-300 dark:border-zinc-700 rounded-lg text-sm font-medium text-gray-700 dark:text-zinc-300 transition-colors focus-within:ring-2 focus-within:ring-gray-400 ${uploadDisabled ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer hover:bg-gray-50 dark:hover:bg-zinc-800'}`}>
+            {uploading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+            {uploading ? 'Uploading...' : venue.image ? 'Replace image' : 'Upload image'}
+            <input
+              type="file"
+              accept="image/*"
+              className="sr-only"
+              disabled={uploadDisabled}
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file) onImageUpload(venue.id, file);
+              }}
+            />
+          </label>
+          {venue.image && (
+            <button
+              type="button"
+              onClick={() => onChange(index, 'image', '')}
+              disabled={uploading}
+              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-red-600 dark:text-red-400 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors disabled:opacity-60"
+            >
+              <X className="w-4 h-4" />
+              Remove image
+            </button>
+          )}
+        </div>
+        <p className="text-xs text-gray-500 dark:text-zinc-400">Shown on top of the card, cropped to a wide 16:10 shape. Without an image the card shows text only.</p>
       </div>
 
       <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-6">

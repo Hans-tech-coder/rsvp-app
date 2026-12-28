@@ -18,7 +18,7 @@ event's `currentStep` values follow its own list (see Screens below).
 | 0 | Welcome + countdown | `src/components/screens/WelcomeScreen.tsx` | `welcomeScreen`, `global` | `WelcomeScreenEditor.tsx`, `GlobalSettingsEditor.tsx` |
 | 1 | Our Story timeline (any timeline / program; photo optional) | `src/components/screens/OurStoryScreen.tsx` | `ourStory` | `OurStoryEditor.tsx` |
 | 2 | Entourage = People groups (pairs / list / featured, optional photo + role) | `src/components/screens/EntourageScreen.tsx` | `entourage` (`groups[]`) | `EntourageEditor.tsx` (tab "People (Entourage)") |
-| 3 | Event details: venue cards (any number), order of events download | `src/components/screens/DetailsScreen.tsx` | `details` (`venues[]`) | `EventDetailsEditor.tsx` (tab "Venues (Event Details)") |
+| 3 | Event details: venue cards (any number, optional photo each), order of events download | `src/components/screens/DetailsScreen.tsx` | `details` (`venues[]`) | `EventDetailsEditor.tsx` (tab "Venues (Event Details)") |
 | 4 | Dress code (palette, `guidelines[]`, inspiration slider + circular lightbox) | `src/components/screens/DressCodeScreen.tsx`, `src/components/ui/circular-image-gallery.tsx` | `dressCode` | `DressCodeEditor.tsx` |
 | 5 | Gallery (slider + circular 3D lightbox) | `src/components/screens/GalleryScreen.tsx`, `src/components/ui/circular-image-gallery.tsx` | `gallery`, `galleryHeader` | `GalleryEditor.tsx` |
 | 6 | FAQs | `src/components/screens/FaqScreen.tsx` | `faq`, `faqHeader` | `FaqsEditor.tsx` |

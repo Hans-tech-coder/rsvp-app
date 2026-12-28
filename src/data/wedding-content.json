@@ -480,7 +480,8 @@
         "mapLink": "https://maps.google.com/maps?q=Iglesia%20Ni%20Cristo%20%5BPaniqui,%20Tarlac%5D%20-%20Nagserialan&t=&z=15&ie=UTF8&output=embed",
         "calendarStart": "2026-12-20T15:00:00",
         "calendarLoc": "https://maps.app.goo.gl/yBdxdLkEZMgYQyo8A",
-        "calendarDesc": "Hans and Czay Union - Camiling, Tarlac"
+        "calendarDesc": "Hans and Czay Union - Camiling, Tarlac",
+        "image": ""
       },
       {
         "id": "reception",
@@ -493,7 +494,8 @@
         "mapLink": "https://maps.google.com/maps?q=DokNWellness%20Natural%20Health%20Care%20Center,%20Camiling,%20Tarlac&t=&z=15&ie=UTF8&output=embed",
         "calendarStart": "2026-12-20T18:30:00",
         "calendarLoc": "https://maps.app.goo.gl/XZg1ByDqMjzxiP5UA",
-        "calendarDesc": "Dinner, Cocktails, & Dance - DokNWellness Natural Health Care Center"
+        "calendarDesc": "Dinner, Cocktails, & Dance - DokNWellness Natural Health Care Center",
+        "image": ""
       }
     ],
     "orderOfEventsImage": "https://zclb8o6hebl8hcyr.public.blob.vercel-storage.com/website/order-of-events-xad3Hl2ZAcNek0zNQWnH3E3kdpJEHm.jpg"

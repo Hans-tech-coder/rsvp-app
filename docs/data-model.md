@@ -259,7 +259,7 @@ Types, readers and display helpers live in **`src/lib/genericContent.ts`**
 | --- | --- | --- |
 | `global.hosts[]` | `{ name, role }`. `role` (Groom, Bride) is not shown to guests | Welcome and Entrance names (`"A & B"`, three or more `"A, B & C"`), loader and footer monogram (initials), logo `alt` |
 | `entourage.groups[]` | `{ id, title, layout: 'pairs' \| 'list' \| 'featured', people: Person[], pairs: PersonPair[] }`; `Person` = `{ title, name, role, photo }` (`title` is the honorific, used by pairs), `PersonPair` = `{ left, right, together }` | People screen. `list` / `featured` groups use `people` and fill two columns side by side (featured = large names); `pairs` groups use `pairs`, full width, left and right facing each other; a pair that is `together` shares one phone line as "right & left" ("Mr. B & Mrs. A"). A group with no names is hidden |
-| `details.venues[]` | `{ id, title, subtitle, time, location, address, description, mapLink, calendarStart, calendarLoc, calendarDesc }` (all strings) | Venue cards, two per row (one or an odd last one centered); empty fields and buttons hidden. RSVP email lists every venue |
+| `details.venues[]` | `{ id, title, subtitle, time, location, address, description, mapLink, calendarStart, calendarLoc, calendarDesc, image }` (all strings; `image` is an uploaded photo's URL) | Venue cards, the photo on top cropped 16:10, two per row (one or an odd last one centered); empty fields and buttons hidden. RSVP email lists every venue |
 | `dressCode.guidelines[]` | `{ id, title, text }` | Dress Code screen, two per row |
 
 Venue time / location / address are edited only in the Venues editor now
@@ -334,6 +334,7 @@ Firestore.
 | `images/registry-qr` | PNG (keeps QR codes lossless) | RegistryEditor |
 | `images/rsvpCta-bg` | default | RsvpCtaEditor |
 | `website/order-of-events` | default | EventDetailsEditor |
+| `images/venue` | max 1600px (photo on a venue card) | EventDetailsEditor |
 | `gallery/photo` | default | GalleryEditor |
 
 Music goes through `uploadAudio(eventId, file)` (`src/lib/blob/uploadAudio.ts`) as

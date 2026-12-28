@@ -28,6 +28,8 @@ export type PeopleGroup = { id: string; title: string; layout: PeopleLayout; peo
 export type Venue = {
   id: string; title: string; subtitle: string; time: string; location: string; address: string;
   description: string; mapLink: string; calendarStart: string; calendarLoc: string; calendarDesc: string;
+  /** Photo on top of the card; empty = no photo. */
+  image: string;
 };
 
 export type Guideline = { id: string; title: string; text: string };
@@ -44,7 +46,7 @@ const rawOf = (value: unknown): Raw => (isObject(value) ? value : {});
 export const emptyPerson = (): Person => ({ title: '', name: '', role: '', photo: '' });
 export const emptyVenue = (id: string): Venue => ({
   id, title: '', subtitle: '', time: '', location: '', address: '',
-  description: '', mapLink: '', calendarStart: '', calendarLoc: '', calendarDesc: '',
+  description: '', mapLink: '', calendarStart: '', calendarLoc: '', calendarDesc: '', image: '',
 });
 
 // ---------------------------------------------------------------- display

@@ -81,8 +81,20 @@ export function DetailsScreen({ onContinue }: DetailsScreenProps) {
             const buttons = [venue.mapLink, venue.calendarStart].filter(Boolean).length;
             return (
           <ScrollReveal key={venue.id} delay={index % 2 ? SCROLL_MOTION.revealStagger : 0} className={centered ? 'md:col-span-2 md:w-[calc(50%-1rem)] md:mx-auto' : undefined}>
-          <motion.div whileHover={{ y: -5 }} className="h-full bg-surface/60 p-8 md:p-12 rounded-xl shadow-lg border border-accent/20 hover:shadow-xl hover:border-accent/40 transition-all duration-500 flex flex-col justify-between">
+          <motion.div whileHover={{ y: -5 }} className="h-full bg-surface/60 p-8 md:p-12 rounded-xl shadow-lg border border-accent/20 hover:shadow-xl hover:border-accent/40 transition-all duration-500 flex flex-col justify-between overflow-hidden">
             <div>
+              {venue.image && (
+              <div className="-mx-8 -mt-8 md:-mx-12 md:-mt-12 mb-8 aspect-[16/10] overflow-hidden border-b border-accent/20">
+                <RevealImage
+                  key={venue.image}
+                  src={venue.image}
+                  alt={venue.title}
+                  sizes="(min-width: 1184px) 560px, (min-width: 768px) 50vw, 100vw"
+                  className="w-full h-full object-cover"
+                  wrapperClassName="w-full h-full"
+                />
+              </div>
+              )}
               <div className="flex justify-between items-start mb-6">
                 {venue.subtitle ? <span className="text-[10px] uppercase tracking-[0.3em] bg-accent/10 border border-accent/30 text-accent-light px-3 py-1 font-semibold rounded-full">{venue.subtitle}</span> : <span />}
                 <span className="text-sm font-heading text-accent-light/70">{venue.time}</span>

@@ -22,7 +22,7 @@ export function pairsGroup(id: string, title: string, pairs: [Person, Person][])
 export function venue(id: string, title: string, subtitle: string, description: string, calendarDesc: string): Venue {
   return {
     id, title, subtitle, description, calendarDesc,
-    time: '', location: '', address: '', mapLink: '', calendarStart: '', calendarLoc: '',
+    time: '', location: '', address: '', mapLink: '', calendarStart: '', calendarLoc: '', image: '',
   };
 }
 

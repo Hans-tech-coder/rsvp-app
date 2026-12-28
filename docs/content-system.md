@@ -414,6 +414,8 @@ older code (see "Generic content shapes" in `docs/data-model.md`). People
 groups and venues are sortable (`@dnd-kit`, ids from `nanoid`); removing one
 asks first. Switching a People group between a column layout and `pairs`
 keeps the names (two per row, or flattened back).
+Each venue card has an optional photo (`venues[].image`, upload / replace / remove
+on the card; empty = text-only card).
 
 **Welcome background:** `WelcomeScreenEditor` tells the admin whether the
 current photo has a depth map (`hasDepthMap()` in `src/lib/welcomeDepthMaps.ts`).

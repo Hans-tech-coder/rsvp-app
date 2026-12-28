@@ -98,7 +98,7 @@ describe('venues', () => {
   it('reads saved venues with every field a string', () => {
     expect(readVenues([{ title: 'Hall', time: 9 }])).toEqual([{
       id: 'venue-1', title: 'Hall', subtitle: '', time: '', location: '', address: '',
-      description: '', mapLink: '', calendarStart: '', calendarLoc: '', calendarDesc: '',
+      description: '', mapLink: '', calendarStart: '', calendarLoc: '', calendarDesc: '', image: '',
     }]);
   });
 });
