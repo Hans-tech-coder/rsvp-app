@@ -29,13 +29,14 @@ and when they disagree, fix the doc in the same change.
 
 A **single-couple wedding website with RSVP and gift registry**, plus a private
 admin portal. Production URL: `https://hans-czay-wedding.vercel.app` (`/`
-redirects to the event, `/hans-and-czay`). Being turned into a multi-event
-platform: data and guest URLs are already per event (`/<eventId>`).
+redirects to the event, `/hans-and-czay`). **Weddings only** (owner's decision,
+2026-12-28; the Debut, Birthday and Corporate templates were removed). Data and
+guest URLs are per event (`/<eventId>`), so it can hold more than one wedding.
 
 | Who | What they do | Where |
 | --- | --- | --- |
 | **Guests** (no account) | Step through up to 10 screens (by default welcome → our story → entourage → details → dress code → gallery → FAQs → registry → RSVP call-to-action → RSVP form; admins reorder, hide and rename them). Unlock the RSVP form with a one-time 6-character invite code. Claim a registry gift. | `/<eventId>` (one page, screens swap in place; `/` → default event) |
-| **Admins** (Google sign-in, by invite only; per event an **organizer** or a **client**, and platform **owners** who open every event) | Pick the event to work on (sidebar switcher; **All Events** lists them with RSVP counts and creates (a wizard: Wedding, Debut, Birthday / Anniversary or Corporate / Seminar template, names, date, venue, palette), duplicates, re-links, archives and, for owners, deletes events). Generate and send invite codes, see RSVPs, manage registry gifts and claims, edit every text, image, color, font, the music, and which screens show in what order on the guest site. Edits are drafts (autosaved) until Publish; a preview shows the draft site and History restores earlier published versions. A **visual builder** (tablet and wider) shows the draft site with the sections and editors around it: click a section to edit it, live, with undo / redo. Clients cannot change the design (section order, colors & fonts, music) unless the event allows it; organizers manage the event's **Team** (members, invites, that switch, the activity log) and its **Settings** (email sender name and reply-to, storage used of the 200 MB cap; owners also delete unused files). One person at a time in the builder (Take over). A **Guide** page explains all this in plain words. Owners keep one **demo event** per template (`/demo-<type>`, sample guests and gifts, reset from All Events) for showing the platform to clients. | `/admin/**` |
+| **Admins** (Google sign-in, by invite only; per event an **organizer** or a **client**, and platform **owners** who open every event) | Pick the event to work on (sidebar switcher; **All Events** lists them with RSVP counts and creates (a wizard: names, date, venue, palette), duplicates, re-links, archives and, for owners, deletes events). Generate and send invite codes, see RSVPs, manage registry gifts and claims, edit every text, image, color, font, the music, and which screens show in what order on the guest site. Edits are drafts (autosaved) until Publish; a preview shows the draft site and History restores earlier published versions. A **visual builder** (tablet and wider) shows the draft site with the sections and editors around it: click a section to edit it, live, with undo / redo. Clients cannot change the design (section order, colors & fonts, music) unless the event allows it; organizers manage the event's **Team** (members, invites, that switch, the activity log) and its **Settings** (email sender name and reply-to, storage used of the 200 MB cap; owners also delete unused files). One person at a time in the builder (Take over). A **Guide** page explains all this in plain words. | `/admin/**` |
 
 ---
 
@@ -65,6 +66,7 @@ npm run dev            # local dev server on :3000
 npm run build          # production build (the main correctness gate)
 npm run lint           # eslint
 npm test               # vitest, src/ only (lib unit tests)
+npm run check:push     # push guardrail: blocked-file & secret scan + lint + test + build (also runs in .githooks/pre-push)
 npm run sync-content   # PULL Firestore events/hans-and-czay/content -> src/data/wedding-content.json
 node scripts/migrate-to-events.js [--write [--overwrite] | --verify]   # copy root collections into the event (F3)
 node scripts/migrate-content-f5.js [--write | --verify] [--dump <file>]   # add generic content fields (hosts, groups, venues, guidelines) to old docs (F5)
@@ -99,7 +101,7 @@ src/
     fonts.ts                 every font of every pairing (next/font), CSS variables on <html>
     not-found.tsx            404 for unknown URLs/events (default event's look)
     globals.css              Tailwind @theme colors + font roles (Wedding default) + motion tokens + reveal CSS
-    actions/                 server actions: rsvp.ts, registry.ts, admin.ts, auth.ts, content.ts (drafts, publish, versions), team.ts (members, invites), editLock.ts (builder lock), events.ts (new, duplicate, change link, archive, delete, demo events), settings.ts (email settings, upload problems, storage clean-up)
+    actions/                 server actions: rsvp.ts, registry.ts, admin.ts, auth.ts, content.ts (drafts, publish, versions), team.ts (members, invites), editLock.ts (builder lock), events.ts (new, duplicate, change link, archive, delete), settings.ts (email settings, upload problems, storage clean-up)
     api/download/route.ts    image download proxy (used by DetailsScreen)
     api/not-found/route.ts   the 404 page's content (default event), fetched by the 404 in the browser
     api/upload/route.ts      Vercel Blob upload token: event members, the event's folder, under its storage cap
@@ -133,7 +135,7 @@ src/
   lib/requireAdmin.ts        session + role-in-event check for server actions and admin pages; the current event (adminEvent cookie) (server only)
   lib/platformEvents.ts      the platform's events: lists (All Events, switcher), who may create, copy for duplicate / change link (server only)
   lib/registryGifts.ts       the guest registry list, cached per event (tag registry-gifts:<eventId>, updateTag on gift writes) (server only)
-  lib/templates/             event templates (F12): catalog.ts (types, name fields, palettes, screens), <type>.ts (starting content), index.ts (wizard answers -> content docs), demos.ts (demo events' answers, guests, gifts) (+ templates.test.ts); photos in public/templates/
+  lib/templates/             the wedding template (F12): catalog.ts (name fields, palettes, screens), wedding.ts (starting content), index.ts (wizard answers -> content docs) (+ templates.test.ts); photos in public/templates/
   lib/permissions.ts         roles (owner / organizer / client) and what each may change (+ .test.ts)
   lib/auditLog.ts            event activity log: logActivity, readActivity (server only)
   lib/siteText.ts            SiteText type, merge, {placeholder} fill (+ .test.ts)
@@ -156,7 +158,8 @@ src/
   lib/email/emailSettings.ts an event's sender name + reply-to (settings/email) (+ .test.ts)
   types/index.ts             Guest, RegistryGift, GiftSelection, AdminUser
   proxy.ts                   /admin/** redirect when no session cookie
-scripts/                     sync-content.js, add-admin.js, migrate-to-events.js, migrate-content-f5.js, migrate-members-f10.js
+scripts/                     guardrail-push.mjs, sync-content.js, add-admin.js, migrate-to-events.js, migrate-content-f5.js, migrate-members-f10.js
+.githooks/pre-push           local Git pre-push hook (wired via core.hooksPath / npm prepare) -> guardrail-push.mjs --hook
 firestore.rules, storage.rules, firebase.json   deployed with the Firebase CLI
 legacy/                      old static site — reference only, not built
 ```

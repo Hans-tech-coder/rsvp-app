@@ -5,13 +5,10 @@ import type { Venue } from '../genericContent';
 import { joinNames } from '../genericContent';
 import { fillText } from '../siteText';
 import { THEME_PRESETS, type ThemeColors } from '../theme';
-import { TEMPLATES, isEventType, type EventType } from './catalog';
+import { WEDDING_TEMPLATE } from './catalog';
 import { weddingDocs } from './wedding';
-import { debutDocs } from './debut';
-import { birthdayDocs } from './birthday';
-import { corporateDocs } from './corporate';
 
-// The content an event made from a template starts with (F12): the template's
+// The content a new event starts with (F12): the wedding template's
 // docs with the wizard's answers filled in. Pure; createEvent
 // (src/app/actions/events.ts) writes the result as the event's live
 // `content/{doc}` docs. Every doc is written whole, so nothing of the
@@ -24,21 +21,13 @@ import { corporateDocs } from './corporate';
 //   {venueName} {eventCity} {rsvpDate} (30 days before the event)
 // Placeholders the guest site fills itself ({couple}, {days}, ...) stay as typed.
 
-/** A template's content docs. `screens` and `theme` come from the catalog and the wizard. */
+/** The template's content docs. `screens` and `theme` come from the catalog and the wizard. */
 export type TemplateDocs = Partial<Record<Exclude<EditableDocId, 'screens' | 'theme'>, DocumentData>>;
-
-const TEMPLATE_DOCS: Record<EventType, TemplateDocs> = {
-  wedding: weddingDocs,
-  debut: debutDocs,
-  birthday: birthdayDocs,
-  corporate: corporateDocs,
-};
 
 /** The wizard's answers. */
 export type NewEventDetails = {
-  type: EventType;
   name: string;
-  /** One per `hostFields` entry ('' for a skipped optional one). */
+  /** One per `hostFields` entry. */
   hosts: string[];
   /** Local date and time, `YYYY-MM-DDTHH:mm` (an `<input type="datetime-local">` value). */
   start: string;
@@ -58,17 +47,14 @@ export function checkNewEventDetails(raw: unknown): NewEventDetails | string {
   const input = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
   const text = (key: string) => (typeof input[key] === 'string' ? (input[key] as string).trim() : '');
 
-  if (!isEventType(input.type)) return 'Pick a template.';
-  const template = TEMPLATES[input.type];
-
   const name = text('name');
   if (!name) return 'Give the event a name.';
   if (name.length > NEW_EVENT_LIMITS.name) return `Keep the name under ${NEW_EVENT_LIMITS.name} characters.`;
 
   const rawHosts = Array.isArray(input.hosts) ? input.hosts : [];
-  const hosts = template.hostFields.map((_, i) => (typeof rawHosts[i] === 'string' ? (rawHosts[i] as string).trim() : ''));
-  for (const [i, field] of template.hostFields.entries()) {
-    if (!hosts[i] && !field.optional) return `Fill in the ${field.label.toLowerCase()}.`;
+  const hosts = WEDDING_TEMPLATE.hostFields.map((_, i) => (typeof rawHosts[i] === 'string' ? (rawHosts[i] as string).trim() : ''));
+  for (const [i, field] of WEDDING_TEMPLATE.hostFields.entries()) {
+    if (!hosts[i]) return `Fill in the ${field.label.toLowerCase()}.`;
     if (hosts[i].length > NEW_EVENT_LIMITS.host) return `Keep each name under ${NEW_EVENT_LIMITS.host} characters.`;
   }
 
@@ -87,7 +73,7 @@ export function checkNewEventDetails(raw: unknown): NewEventDetails | string {
   const palette = text('palette');
   if (!THEME_PRESETS.some((p) => p.id === palette)) return 'Pick a color palette.';
 
-  return { type: input.type, name, hosts, start, venue, address, city, palette };
+  return { name, hosts, start, venue, address, city, palette };
 }
 
 /** "2026-12-20T15:00" as a UTC Date that stands for that local wall time, or null. */
@@ -138,15 +124,10 @@ function paletteSwatches(name: string, colors: ThemeColors) {
 
 /** Every content doc a new event starts with, by doc ID. `details` must be checked. */
 export function buildTemplateDocs(details: NewEventDetails): Partial<Record<EditableDocId, DocumentData>> {
-  const template = TEMPLATES[details.type];
   const start = parseStart(details.start)!;
   const preset = THEME_PRESETS.find((p) => p.id === details.palette)!;
 
-  const hosts = template.hostFields.length
-    ? template.hostFields
-        .map((field, i) => ({ name: details.hosts[i] ?? '', role: field.role }))
-        .filter((h) => h.name)
-    : [{ name: details.name, role: 'Event' }];
+  const hosts = WEDDING_TEMPLATE.hostFields.map((field, i) => ({ name: details.hosts[i], role: field.role }));
   const hostNames = joinNames(hosts.map((h) => h.name));
 
   const values: Record<string, string> = {
@@ -160,13 +141,13 @@ export function buildTemplateDocs(details: NewEventDetails): Partial<Record<Edit
     eventCity: details.city,
     rsvpDate: longDate(addMinutes(start, -30 * 24 * 60)),
   };
-  const docs = fillDeep(TEMPLATE_DOCS[details.type], values) as Partial<Record<EditableDocId, DocumentData>>;
+  const docs = fillDeep(weddingDocs, values) as Partial<Record<EditableDocId, DocumentData>>;
 
   const targetDate = `${longDate(start)} ${clock(start)}`;
   docs.globalSettings = {
     ...docs.globalSettings,
     hosts,
-    coupleNameFormat: template.nameFrom === 'hosts' ? hostNames : details.name,
+    coupleNameFormat: hostNames,
     targetDate,
     venueShort: details.city,
   };
@@ -175,7 +156,7 @@ export function buildTemplateDocs(details: NewEventDetails): Partial<Record<Edit
   const place = [details.venue, details.address, details.city].filter(Boolean).join(', ');
   const query = encodeURIComponent(place);
   const venues = ((docs.details?.venues ?? []) as Venue[]).map((venue, i) => {
-    const at = addMinutes(start, template.venueOffsets[i] ?? 0);
+    const at = addMinutes(start, WEDDING_TEMPLATE.venueOffsets[i] ?? 0);
     return {
       ...venue,
       time: time12(at),
@@ -189,7 +170,7 @@ export function buildTemplateDocs(details: NewEventDetails): Partial<Record<Edit
   docs.details = { ...docs.details, venues };
   docs.dressCode = { ...docs.dressCode, colors: paletteSwatches(preset.name, preset.colors) };
 
-  docs.theme = { preset: preset.id, colors: { ...preset.colors }, fontPairing: template.fontPairing };
-  docs.screens = { screens: template.screens.map((s) => ({ ...s })) };
+  docs.theme = { preset: preset.id, colors: { ...preset.colors }, fontPairing: WEDDING_TEMPLATE.fontPairing };
+  docs.screens = { screens: WEDDING_TEMPLATE.screens.map((s) => ({ ...s })) };
   return docs;
 }

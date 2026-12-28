@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "sync-content": "node scripts/sync-content.js",
-    "test": "vitest run --dir src"
+    "test": "vitest run --dir src",
+    "check:push": "node scripts/guardrail-push.mjs",
+    "prepare": "node scripts/guardrail-push.mjs --install-hooks"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

@@ -257,7 +257,7 @@ export function GlobalSettingsEditor({ eventId }: { eventId: string }) {
         <div className="flex justify-between items-start gap-4">
           <div>
             <h3 className="text-lg font-semibold text-gray-900 dark:text-zinc-100">Hosts</h3>
-            <p className="text-sm text-gray-500 dark:text-zinc-400">Who the event is for: the couple, the debutante, the celebrant or the company. The names appear large on the Welcome and Entrance screens, and their initials form the monogram on the loading screen and in the footer.</p>
+            <p className="text-sm text-gray-500 dark:text-zinc-400">The couple. The names appear large on the Welcome and Entrance screens, and their initials form the monogram on the loading screen and in the footer.</p>
           </div>
           <button
             onClick={addHost}
@@ -286,7 +286,7 @@ export function GlobalSettingsEditor({ eventId }: { eventId: string }) {
                   type="text"
                   value={host.role}
                   onChange={(e) => updateHost(index, 'role', e.target.value)}
-                  placeholder="e.g. Groom, Debutante, Organizer"
+                  placeholder="e.g. Groom, Bride"
                   className="w-full px-4 py-2 bg-white dark:bg-zinc-950 border border-gray-300 dark:border-zinc-700 rounded-lg outline-none focus:border-gray-400 dark:focus:border-zinc-500 transition-all"
                 />
               </div>
@@ -308,7 +308,7 @@ export function GlobalSettingsEditor({ eventId }: { eventId: string }) {
             name="coupleNameFormat"
             value={formData.coupleNameFormat}
             onChange={handleChange}
-            placeholder="e.g. Maria & Jose, Ana's 18th, ACME Summit 2027"
+            placeholder="e.g. Maria & Jose"
             className="w-full px-4 py-2 bg-white dark:bg-zinc-950 border border-gray-300 dark:border-zinc-700 rounded-lg outline-none focus:border-gray-400 dark:focus:border-zinc-500 transition-all"
           />
           <p className="text-xs text-gray-500 dark:text-zinc-500">Used where the site names the event in a sentence: the link preview and browser tab, the 404 page and the RSVP confirmation email. In Site Text it is <code>{'{couple}'}</code>.</p>

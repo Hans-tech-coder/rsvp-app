@@ -49,10 +49,10 @@ Wedding order below, all shown, site text names.
 | 8 | `RsvpCtaScreen` (`rsvpCta`) | Join Our Day |
 | 9 | `RsvpScreen` (`rsvp`, locked) | RSVP |
 
-**Any event type.** The wedding-specific parts are content lists (shapes in
+**Lists, not fixed fields.** The parts that differ per wedding are content lists (shapes in
 `docs/data-model.md` → Generic content shapes): Welcome / Entrance show the
 hosts' names (`global.hosts`, "A & B", "A, B & C", or one name; on Welcome a
-joined name over 16 characters, such as a seminar title, is a size smaller
+joined name over 16 characters is a size smaller
 and may wrap), the loader and
 footer their initials; Entourage renders `entourage.groups` (pairs groups full
 width, list / featured groups two side by side, empty groups hidden); Details

@@ -1,11 +1,11 @@
 // Relative imports: vitest has no '@/' alias
 import type { Guideline, PeopleGroup, PeopleLayout, Person, Venue } from '../genericContent';
 
-// Small builders for the template docs (./wedding.ts and the others).
+// Small builders for the template docs (./wedding.ts).
 
 export const photo = (file: string) => `/templates/${file}.webp`;
 
-/** The logo of every template event until the client uploads theirs. */
+/** The logo of every new event until the client uploads theirs. */
 export const EMBLEM = '/templates/emblem.svg';
 
 export const person = (name: string, role = '', title = ''): Person => ({ title, name, role, photo: '' });
@@ -37,7 +37,7 @@ export const SAMPLE_BANKS = [
   { name: 'Bank Transfer', qrImage: '' },
 ];
 
-/** RSVP form labels shared by the celebrations (wedding, debut, birthday). */
+/** RSVP form labels. */
 export const RSVP_LABELS = {
   fullName: 'Full Name',
   email: 'Email Address',

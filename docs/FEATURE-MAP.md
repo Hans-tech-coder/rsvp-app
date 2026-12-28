@@ -83,7 +83,7 @@ All editors are in `src/app/admin/content/`. Their defaults come from `useConten
 | `addRegistryGift`, `updateRegistryGift`, `deleteRegistryGift`, `resetRegistryGift` | `admin.ts` | `admin/gifts/GiftsClient.tsx` |
 | `deleteGiftSelection` | `admin.ts` | `admin/registry/RegistrySelectionsClient.tsx` |
 | `loadDraft`, `saveDraft` (conflict check on the draft's `updatedAt`), `publishDraft` (draft → live, version list, rebuilds the event's cached page; the default event also the 404), `discardDraft`, `getVersion`; doc shapes and pure helpers in `src/lib/contentDrafts.ts` (tested by `contentDrafts.test.ts`) | `content.ts` | every content editor, through `admin/content/contentDraft.tsx` (`useContentDraft`) and `EditorSaveBar.tsx` |
-| `createEvent` (from a template: the wizard's answers, `src/lib/templates`), `duplicateEvent`, `renameEvent` (change link), `setEventArchived`, `deleteEvent` (owners), `setUpDemoEvents` (owners: create or reset the four demo events, F14); copies, account moves and `canCreateEvents` in `src/lib/platformEvents.ts` | `events.ts` | `admin/new/NewEventWizard.tsx` (create), `admin/EventsClient.tsx` (the rest) |
+| `createEvent` (from a template: the wizard's answers, `src/lib/templates`), `duplicateEvent`, `renameEvent` (change link), `setEventArchived`, `deleteEvent` (owners); copies, account moves and `canCreateEvents` in `src/lib/platformEvents.ts` | `events.ts` | `admin/new/NewEventWizard.tsx` (create), `admin/EventsClient.tsx` (the rest) |
 | `addMember`, `changeMemberRole`, `removeMember`, `cancelInvite`, `setClientDesign` (organizers and owners) | `team.ts` | `admin/team/TeamClient.tsx` |
 | `holdEditLock`, `releaseEditLock` (the visual builder's one-tab lock) | `editLock.ts` | `admin/builder/useEditLock.ts` |
 
@@ -96,8 +96,8 @@ server actions and then `router.refresh()`.
 | Route | Server page | Client component | Data |
 | --- | --- | --- | --- |
 | `/admin/login` | `src/app/admin/login/page.tsx` (client) | – | Google popup sign-in → session cookie (allowlist claim in `auth.ts`) |
-| `/admin` (All Events, F11): every event the account may open with its date, RSVP counts and badges (open now, home page, demo, live / archived); Demo events (owners), New event, Open, View site, Duplicate, Change link, Archive / Restore, Delete (owners) | `src/app/admin/page.tsx` | `EventsClient.tsx` | `events`, each event's `content/globalSettings` and `guests` (count queries) via `src/lib/platformEvents.ts` (`listEventSummaries`) |
-| `/admin/new` (New Event wizard, F12): template picker (photo, fonts, palette, sections) → names, event name, link, date, time, venue → palette with a live cover preview → Create, then the builder | `src/app/admin/new/page.tsx` (owners and organizers, `canCreateEvents`) | `NewEventWizard.tsx` | `createEvent`; templates in `src/lib/templates` (catalog: `catalog.ts`, content: `wedding.ts` / `debut.ts` / `birthday.ts` / `corporate.ts`, builders `shared.ts`, fill-in `index.ts`), photos and logo `public/templates/`; links to the live demo events (`events/demo-<type>`, F14) |
+| `/admin` (All Events, F11): every event the account may open with its date, RSVP counts and badges (open now, home page, live / archived); New event, Open, View site, Duplicate, Change link, Archive / Restore, Delete (owners) | `src/app/admin/page.tsx` | `EventsClient.tsx` | `events`, each event's `content/globalSettings` and `guests` (count queries) via `src/lib/platformEvents.ts` (`listEventSummaries`) |
+| `/admin/new` (New Event wizard, F12): names, event name, link, date, time, venue → palette with a live cover preview → Create, then the builder | `src/app/admin/new/page.tsx` (owners and organizers, `canCreateEvents`) | `NewEventWizard.tsx` | `createEvent`; the wedding template in `src/lib/templates` (catalog: `catalog.ts`, content: `wedding.ts`, builders `shared.ts`, fill-in `index.ts`), photos and logo `public/templates/` |
 | `/admin/open/<eventId>`: makes an event the current one (`adminEvent` cookie), then its dashboard (`?to=builder`: the visual builder) | `src/app/admin/open/[event]/route.ts` (route handler) | – | `canOpenEvent` in `src/lib/requireAdmin.ts` |
 | `/admin/dashboard` | `src/app/admin/dashboard/page.tsx` | – (stat cards inline) | count queries on event `guests` (`countRsvps`, `src/lib/platformEvents.ts`) and `registryGifts` |
 | `/admin/invites` | `src/app/admin/invites/page.tsx` | `InviteListClient.tsx` | event `guests` (all codes), `settings/inviteTemplate` |
@@ -123,7 +123,7 @@ server actions and then `router.refresh()`.
 | `/admin` redirect when no cookie | `src/proxy.ts` |
 | Admin check (session cookie + account + role in the event) for actions and pages; the current event (`adminEvent` cookie: `getCurrentEventId`, `canOpenEvent`, `requireCurrentEventPage`) | `src/lib/requireAdmin.ts` (`getAdmin`, `getEventAccess`, `requireEventRole`, `requireEventPage`) |
 | The platform's events: lists for the switcher and All Events, who may create events, the copy behind Duplicate / Change link, moving members and invites to a new ID | `src/lib/platformEvents.ts` (server only) |
-| Event templates (F12): the four types with their name fields, palettes, fonts, screens and venue times (`catalog.ts`, safe for the browser); each template's starting content with placeholders (`wedding.ts`, `debut.ts`, `birthday.ts`, `corporate.ts`); `checkNewEventDetails` and `buildTemplateDocs` (wizard answers → every content doc, `index.ts`); the demo events' answers, guests and gifts (`demos.ts`, F14); sample photos `public/templates/` (credits in `CREDITS.md`) | `src/lib/templates/`, tested by `templates.test.ts` (no first-couple text or photo leaks, site text keys exist, photos exist, answers filled in) |
+| Wedding template (F12): its name fields, palettes, fonts, screens and venue times (`catalog.ts`, safe for the browser); its starting content with placeholders (`wedding.ts`); `checkNewEventDetails` and `buildTemplateDocs` (wizard answers → every content doc, `index.ts`); sample photos `public/templates/` (credits in `CREDITS.md`) | `src/lib/templates/`, tested by `templates.test.ts` (no first-couple text or photo leaks, site text keys exist, photos exist, answers filled in) |
 | Roles and what each may change (owner / organizer / client, design lock, screen order check) | `src/lib/permissions.ts`, tested by `src/lib/permissions.test.ts` |
 | Activity log: write after each admin mutation, read for the Team page | `src/lib/auditLog.ts` (`logActivity`, `readActivity`, server only) |
 | Give pre-F10 admins and invites a role in an event (dry run / `--write` / `--verify`) | `scripts/migrate-members-f10.js` |
@@ -140,6 +140,7 @@ server actions and then `router.refresh()`.
 | Shared types | `src/types/index.ts` |
 | Pull Firestore content into JSON | `scripts/sync-content.js` |
 | Invite a platform owner (`--super`) or an event member (`--event <id> [--role organizer|client]`) | `scripts/add-admin.js` |
+| Push guardrail & Git `pre-push` hook (blocked-file & secret scan, `lint`, `test`, `build`; `"push the changes"` skill) | `scripts/guardrail-push.mjs`, `.githooks/pre-push`, `.agents/skills/push-changes/SKILL.md`, `.claude/skills/push-changes/SKILL.md` |
 | Next config (remote image hosts, dev origin) | `next.config.ts` |
 
 ## Files over 400 lines

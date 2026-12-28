@@ -3,12 +3,10 @@
 import { useId, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, ExternalLink, Copy, Link2, Archive, ArchiveRestore, Trash2, ArrowRight, Presentation } from 'lucide-react';
-import { deleteEvent, duplicateEvent, renameEvent, setEventArchived, setUpDemoEvents } from '@/app/actions/events';
+import { Plus, ExternalLink, Copy, Link2, Archive, ArchiveRestore, Trash2, ArrowRight } from 'lucide-react';
+import { deleteEvent, duplicateEvent, renameEvent, setEventArchived } from '@/app/actions/events';
 import { toEventId } from '@/lib/eventPaths';
 import { ROLE_NAMES } from '@/lib/permissions';
-import { eventTypeName } from '@/lib/templates/catalog';
-import { DEMO_EVENT_IDS } from '@/lib/templates/demos';
 import type { EventSummary } from '@/lib/platformEvents';
 import { AdminModal } from './components/AdminModal';
 
@@ -16,8 +14,7 @@ type Dialog =
   | { kind: 'duplicate'; event: EventSummary }
   | { kind: 'rename'; event: EventSummary }
   | { kind: 'archive'; event: EventSummary }
-  | { kind: 'delete'; event: EventSummary }
-  | { kind: 'demos' };
+  | { kind: 'delete'; event: EventSummary };
 
 const secondaryButton =
   'inline-flex items-center gap-1.5 min-h-10 px-3 rounded-lg text-sm font-medium text-gray-700 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors';
@@ -76,22 +73,6 @@ export function EventsClient({
     if (!dialog || busy) return;
     setBusy(true);
     setError(null);
-    if (dialog.kind === 'demos') {
-      const result = await setUpDemoEvents();
-      setBusy(false);
-      if (!result.success) {
-        setError(result.error);
-        return;
-      }
-      setNotice(
-        result.skipped.length
-          ? `Demo events ready. Left alone (not demo events): ${result.skipped.map((id) => `/${id}`).join(', ')}.`
-          : 'Demo events ready.',
-      );
-      setDialog(null);
-      router.refresh();
-      return;
-    }
     const result =
       dialog.kind === 'duplicate'
         ? await duplicateEvent(dialog.event.id, name, link)
@@ -152,7 +133,7 @@ export function EventsClient({
         value={name}
         onChange={(e) => onName(e.target.value)}
         maxLength={80}
-        placeholder="e.g. Ana’s 18th Birthday"
+        placeholder="e.g. Juan & Maria’s Wedding"
         autoFocus
         className={inputClass}
       />
@@ -217,31 +198,6 @@ export function EventsClient({
                 </p>
               ),
             };
-      case 'demos': {
-        const existing = DEMO_EVENT_IDS.filter((id) => events.some((e) => e.id === id));
-        return {
-          title: existing.length ? 'Reset demo events' : 'Create demo events',
-          confirm: existing.length ? 'Reset demos' : 'Create demos',
-          variant: existing.length ? 'warning' : 'info',
-          body: (
-            <>
-              <p className="text-sm text-gray-600 dark:text-zinc-400">
-                One sample event per template, for showing the platform to a client: {DEMO_EVENT_IDS.map((id) => `/${id}`).join(', ')}.
-                Each gets sample guests, RSVPs and gifts, dated about four months from today.
-              </p>
-              <p className="text-sm text-gray-600 dark:text-zinc-400">
-                Guests can try the RSVP form with the codes TRYME2 to TRYME5.
-              </p>
-              {existing.length > 0 && (
-                <p className="text-sm text-gray-600 dark:text-zinc-400">
-                  The demos that exist are written again from scratch: every change made in them (texts, photos, guests,
-                  RSVPs, drafts, team) is lost.
-                </p>
-              )}
-            </>
-          ),
-        };
-      }
       case 'delete':
         return {
           title: 'Delete event',
@@ -284,16 +240,6 @@ export function EventsClient({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {isOwner && (
-            <button
-              type="button"
-              onClick={() => openDialog({ kind: 'demos' })}
-              className="min-h-11 px-4 rounded-xl text-sm font-semibold text-gray-700 dark:text-zinc-300 border border-gray-200 dark:border-zinc-700 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors inline-flex items-center gap-2"
-            >
-              <Presentation className="w-4 h-4" aria-hidden="true" />
-              Demo events
-            </button>
-          )}
           {canCreate && (
             <Link
               href="/admin/new"
@@ -399,13 +345,12 @@ function EventCard({
         <div className="min-w-0">
           <h2 className="text-lg font-semibold text-gray-900 dark:text-zinc-100 break-words">{event.name}</h2>
           <p className="text-sm text-gray-500 dark:text-zinc-400 mt-0.5 break-all">
-            /{event.id} · {eventTypeName(event.type)} · {event.date} · {ROLE_NAMES[event.role]}
+            /{event.id} · {event.date} · {ROLE_NAMES[event.role]}
           </p>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {isCurrent && <Badge tone="dark">Open now</Badge>}
           {event.isDefault && <Badge tone="blue">Home page</Badge>}
-          {event.demo && <Badge tone="amber">Demo</Badge>}
           {event.archived ? <Badge tone="gray">Archived</Badge> : <Badge tone="green">Live</Badge>}
         </div>
       </div>

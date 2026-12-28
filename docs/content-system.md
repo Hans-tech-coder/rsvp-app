@@ -449,20 +449,18 @@ Example: a new `welcomeScreen.footnote` text.
    `src/lib/contentMerge.ts`, to `docs` / `docToKeyMap` in `scripts/sync-content.js`, to the tab
    list in `src/app/admin/content/page.tsx` (and its "not implemented" guard),
    and to the table in `docs/data-model.md`.
-7. **Templates** (`src/lib/templates/<type>.ts`) — give the field a value in
-   each template that writes its doc. A doc a template writes replaces the
+7. **Wedding template** (`src/lib/templates/wedding.ts`) — give the field a
+   value when the template writes its doc. A doc the template writes replaces the
    JSON default for that doc, so a field the template leaves out shows the
    first couple's JSON value on every new event. `templates.test.ts` fails if
-   any first-couple name, place or Blob photo reaches a template's site.
+   any first-couple name, place or Blob photo reaches a new event's site.
 
-## Templates (F12)
+## Wedding template (F12)
 
-A new event (the New Event wizard, `/admin/new`) starts from a template:
-Wedding, Debut, Birthday / Anniversary or Corporate / Seminar. Each is
-`src/lib/templates/<type>.ts` (every content doc's starting text, sample
-names and `public/templates/` photos; `siteText` overrides only where the
-wording is wedding-only) plus its entry in `catalog.ts` (the wizard's name
-fields, suggested palettes, font pairing, screens on / off and renamed, venue
+A new event (the New Event wizard, `/admin/new`) starts from the wedding
+template: `src/lib/templates/wedding.ts` (every content doc's starting text,
+sample names and `public/templates/` photos) plus `catalog.ts` (the wizard's name
+fields, suggested palettes, font pairing, screens, venue
 start offsets). `buildTemplateDocs` (`index.ts`) fills the wizard's answers in:
 `{eventName}`, `{hostNames}`, `{host1}`, `{eventDate}`, `{eventDay}`,
 `{eventTime}`, `{venueName}`, `{eventCity}`, `{rsvpDate}` (30 days before) in
@@ -470,7 +468,7 @@ any template string; `global.hosts`, `coupleNameFormat`, `targetDate`,
 `venueShort`, every venue's time / place / map / calendar, the dress code
 swatches (named from the palette), `theme` and `screens`. `createEvent`
 writes the result as the event's **live** `content/*` docs (no draft, no
-version). Editing a template changes only events created afterwards.
+version). Editing the template changes only events created afterwards.
 
 ## `npm run sync-content`
 

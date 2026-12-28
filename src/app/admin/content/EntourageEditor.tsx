@@ -47,7 +47,7 @@ const smallButtonClass = "flex items-center gap-2 px-3 py-1.5 bg-gray-100 text-g
 const LAYOUTS: { value: PeopleLayout; label: string; help: string }[] = [
   { value: 'list', label: 'List', help: 'A column of names. Two list or featured groups in a row sit side by side on desktop.' },
   { value: 'featured', label: 'Featured', help: 'A column of large names, e.g. parents or the maid of honor. Sits side by side with the next list or featured group on desktop.' },
-  { value: 'pairs', label: 'Pairs', help: 'Two names facing each other on each row, full width, e.g. principal sponsors or speaker and moderator.' },
+  { value: 'pairs', label: 'Pairs', help: 'Two names facing each other on each row, full width, e.g. principal sponsors.' },
 ];
 
 const emptyPair = (): PersonPair => ({ left: { ...emptyPerson(), title: 'Mrs.' }, right: { ...emptyPerson(), title: 'Mr.' }, together: true });
@@ -257,7 +257,7 @@ export function EntourageEditor({ eventId }: { eventId: string }) {
         <div className="flex justify-between items-start gap-4">
           <div>
             <h3 className="text-lg font-semibold text-gray-900 dark:text-zinc-100">Groups</h3>
-            <p className="text-sm text-gray-500 dark:text-zinc-400">Each group has its own title and layout (entourage roles, 18 Roses, speakers, committee…). Drag to reorder. A group with no names is hidden on the site.</p>
+            <p className="text-sm text-gray-500 dark:text-zinc-400">Each group has its own title and layout (parents, principal sponsors, bridesmaids, groomsmen…). Drag to reorder. A group with no names is hidden on the site.</p>
           </div>
           <button
             onClick={addGroup}

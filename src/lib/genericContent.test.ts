@@ -28,7 +28,7 @@ describe('hosts', () => {
   });
 
   it('prefers saved hosts over the old names in mergeGlobal', () => {
-    expect(mergeGlobal({ hosts: [{ name: 'Ana', role: 'Debutante' }], groomName: 'X' }).hosts).toEqual([{ name: 'Ana', role: 'Debutante' }]);
+    expect(mergeGlobal({ hosts: [{ name: 'Ana', role: 'Bride' }], groomName: 'X' }).hosts).toEqual([{ name: 'Ana', role: 'Bride' }]);
     expect(mergeGlobal({ groomName: 'Ben', brideName: 'Cy' }).hosts.map(h => h.name)).toEqual(['Ben', 'Cy']);
   });
 

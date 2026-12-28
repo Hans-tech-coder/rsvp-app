@@ -266,6 +266,14 @@ All scenarios also need CLS < 0.05, no long task > 50 ms, and slow frames
 Conventional Commits (`feat:`, `fix:`, `refactor:`, `docs:` …), imperative,
 short subject. The `caveman-commit` skill writes these.
 
+Saying **"push the changes"** (or `/push-changes`) triggers the `push-changes`
+skill in both Antigravity and Claude Code: a review subagent checks the diff
+and `docs/` sync, `npm run check:push` (`scripts/guardrail-push.mjs`) runs the
+blocked-file/secret scan plus changed-lines ESLint, `test`, and `build`, `caveman-commit`
+formats the commit message, and `git push` pushes to GitHub. `.githooks/pre-push`
+(installed via `core.hooksPath` in `npm run prepare`) enforces the same
+`guardrail-push.mjs` check on manual `git push` runs.
+
 ## Plans
 
 - Implementation plans for features and fixes live in `docs/plans/<name>/`

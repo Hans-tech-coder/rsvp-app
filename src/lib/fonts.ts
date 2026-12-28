@@ -71,11 +71,11 @@ export const FONT_PAIRINGS: FontPairing[] = [
     fonts: { heading: 'marcellus', elegant: 'lora', body: 'nunitoSans' },
   },
   {
-    id: 'modern', name: 'Modern', mood: 'Clean, for seminars and corporate events',
+    id: 'modern', name: 'Modern', mood: 'Clean, for minimalist weddings',
     fonts: { heading: 'montserrat', elegant: 'sourceSerif', body: 'dmSans' },
   },
   {
-    id: 'glamour', name: 'Glamour', mood: 'Fashion-magazine look, for debuts and galas',
+    id: 'glamour', name: 'Glamour', mood: 'Fashion-magazine look, for black-tie weddings',
     fonts: { heading: 'italiana', elegant: 'bodoniModa', body: 'jost' },
   },
 ];

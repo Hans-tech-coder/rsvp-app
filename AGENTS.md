@@ -41,6 +41,7 @@ Active skills live in `.claude/skills/` (Claude Code) and `.agents/skills/`
 | Ending a session mid-work | `handoff` |
 | Merge conflict | `resolving-merge-conflicts` |
 | Commit message | `caveman-commit` |
+| Push changes to GitHub (`"push the changes"`, `"push changes"`, `"i-push na"`, `/push-changes`) | `push-changes` (spawns a review subagent, runs `npm run check:push`, commits via `caveman-commit`, and runs `git push`) |
 | Security audit | built-in `/security-review`; the Strix skills only on request, **never against the production URL** |
 | Saving tokens | `caveman`, `caveman-explore`, `caveman-compress` (`caveman-help` lists them) |
 

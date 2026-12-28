@@ -49,8 +49,8 @@ link to it (`components/NoEvent.tsx`).
 
 `/admin` (`page.tsx` server, `EventsClient.tsx`) lists every event the
 account may open: all of them for an owner, the memberships for anyone else.
-Each card shows the name, link, type, the date the guest site shows, the
-account's role, badges (Open now, Home page = the default event, Demo,
+Each card shows the name, link, the date the guest site shows, the
+account's role, badges (Open now, Home page = the default event,
 Live / Archived) and the RSVP counts (attending, not attending, no reply yet,
 invites; Firestore count queries). Archived events are listed apart, below.
 
@@ -59,29 +59,14 @@ invites; Firestore count queries). Archived events are listed apart, below.
   the dashboard. A plain link, so the content editors' leave guard asks first.
 - **New event** (owners, and organizers of any event): a link to the
   **New Event wizard** at `/admin/new` (F12, `new/page.tsx` +
-  `NewEventWizard.tsx`). Three steps: 1 a template (Wedding, Debut,
-  Birthday / Anniversary, Corporate / Seminar; each card shows its photo in
-  its fonts and colors and the sections it starts with), 2 the names the
-  template asks for (couple, debutante, celebrant(s); Corporate uses the
-  event name as the cover title), the event name (suggested from the names),
-  the link (suggested from the name with `toEventId`), date, start time,
-  venue, optional address, town / city, 3 a palette (the template's suggested
-  one first) with a live cover preview. Create writes the template's content
-  as the live site (`createEvent`, `src/lib/templates`), then the new event
-  opens in the visual builder (`/admin/open/<id>?to=builder`). An organizer
-  who creates one becomes its organizer. Under the template cards, "See a
-  finished example" links each live demo event (below).
-- **Demo events** (owners only, F14): one event per template with made-up
-  content, guests and gifts, for showing the platform to a prospect, at
-  `/demo-wedding`, `/demo-debut`, `/demo-birthday`, `/demo-corporate`
-  (`setUpDemoEvents`; the data is `src/lib/templates/demos.ts`). The button
-  creates the missing ones and **writes the existing ones again from scratch**
-  (every change, guest, draft and team member in them is lost), dated about
-  four months ahead so the countdown runs. Each gets 8 answered RSVPs (6
-  attending, 2 not), 4 unused codes `TRYME2`-`TRYME5` a prospect can use on the
-  guest site (reset to try again), and, for Wedding and Debut, 3 gifts with
-  claims. Marked `demo: true`; an event at a demo link without that mark is
-  left alone and named in the result.
+  `NewEventWizard.tsx`). Two steps: 1 the couple's names, the event name
+  (suggested from the names), the link (suggested from the name with
+  `toEventId`), date, start time, venue, optional address, town / city, 2 a
+  palette (the suggested one first), both with a live cover preview. Create
+  writes the wedding template's content as the live site (`createEvent`,
+  `src/lib/templates`), then the new event opens in the visual builder
+  (`/admin/open/<id>?to=builder`). An organizer who creates one becomes its
+  organizer.
 - **Duplicate** (organizers of the event): a new event with the published
   content, the invite message and the client design switch; guests, RSVPs,
   gifts, drafts, versions, team and log stay behind. Then it opens.

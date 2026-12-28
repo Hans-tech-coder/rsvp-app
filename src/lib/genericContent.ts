@@ -1,8 +1,8 @@
-// Generic content shapes, so one site can serve any event type:
+// List-shaped content, so each wedding can have its own people, venues and notes:
 //
-//   global.hosts[]        who the event is for (a couple, a debutante, a company)
+//   global.hosts[]        the couple
 //   entourage.groups[]    "People": any number of titled groups of names
-//   details.venues[]      any number of venues / program stops
+//   details.venues[]      any number of venues
 //   dressCode.guidelines[] any number of titled attire notes
 //
 // Content saved before Oct 2026 has the wedding-only shape (groomName /

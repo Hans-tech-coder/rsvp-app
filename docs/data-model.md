@@ -31,7 +31,7 @@ in that event (`docs/security.md`). Event IDs that equal a top-level route or `p
 
 | Path | Doc ID | Written by | Read by |
 | --- | --- | --- | --- |
-| `events/{eventId}` | event ID: lowercase letters, digits, inner hyphens, max 64 (`isValidEventId`) | `scripts/migrate-to-events.js`; `createEvent`, `duplicateEvent`, `renameEvent` (new ID; the old one is deleted with every subcollection), `setEventArchived`, `deleteEvent` (`src/app/actions/events.ts`); `publishDraft` of `globalSettings` (`siteName`, `src/app/actions/content.ts`) | `readEventDocs` (exists and not archived → the event's page is served; the admin preview ignores `status`); `src/lib/platformEvents.ts` (All Events, switcher). Fields: `slug` (= the ID), `name` (list name; missing on `hans-and-czay`, which falls back to `siteName`, then the ID), `siteName` (the site's `globalSettings.coupleNameFormat`, copied on each publish of that doc so the admin switcher reads no content docs; an older doc without it makes the switcher read its `globalSettings`, until the next publish), `type` (the template it was made from: `'wedding'`, `'debut'`, `'birthday'`, `'corporate'`; `EVENT_TYPES` in `src/lib/templates/catalog.ts`; a duplicate keeps its source's), `status` (`'active'` or `'archived'`), `createdAt`, `createdBy` (uid), `duplicatedFrom` / `renamedFrom` (event ID), `formerIds` (every ID it had before a change of link, set by `renameEvent`; its uploads stay in those Blob folders and still count as its storage, F13), `demo` (`true` on the demo events `demo-wedding` / `demo-debut` / `demo-birthday` / `demo-corporate`, written by `setUpDemoEvents`; only an event with it is reset, deleted and written again with sample `guests`, `registryGifts` and `giftSelections` from `src/lib/templates/demos.ts`, F14) |
+| `events/{eventId}` | event ID: lowercase letters, digits, inner hyphens, max 64 (`isValidEventId`) | `scripts/migrate-to-events.js`; `createEvent`, `duplicateEvent`, `renameEvent` (new ID; the old one is deleted with every subcollection), `setEventArchived`, `deleteEvent` (`src/app/actions/events.ts`); `publishDraft` of `globalSettings` (`siteName`, `src/app/actions/content.ts`) | `readEventDocs` (exists and not archived → the event's page is served; the admin preview ignores `status`); `src/lib/platformEvents.ts` (All Events, switcher). Fields: `slug` (= the ID), `name` (list name; missing on `hans-and-czay`, which falls back to `siteName`, then the ID), `siteName` (the site's `globalSettings.coupleNameFormat`, copied on each publish of that doc so the admin switcher reads no content docs; an older doc without it makes the switcher read its `globalSettings`, until the next publish), `type` (always `'wedding'`; written, not read. Other values can only be on leftover demos from before 2026-12-28), `status` (`'active'` or `'archived'`), `createdAt`, `createdBy` (uid), `duplicatedFrom` / `renamedFrom` (event ID), `formerIds` (every ID it had before a change of link, set by `renameEvent`; its uploads stay in those Blob folders and still count as its storage, F13) |
 | `…/guests` | the invite code (e.g. `K7MPQ2`), unique per event | server actions (`admin.ts`, `rsvp.ts`) | admin pages; `verifyInviteCode` |
 | `…/registryGifts` | auto ID | server actions (`admin.ts`, `registry.ts`); each one calls `updateTag(registryGiftsTag(eventId))` | `getRegistryGifts` (cached, `src/lib/registryGifts.ts`); admin gifts; dashboard (count queries) |
 | `…/giftSelections` | auto ID | `claimGift`; deleted by `resetRegistryGift` / `deleteGiftSelection` | admin registry page |
@@ -249,14 +249,15 @@ these by hand without checking what the screens read.
 
 ### Generic content shapes (F5, Oct 2026)
 
-So one site can serve any event type, four parts of the content are lists.
+So each wedding can have its own people, venues and notes, four parts of the
+content are lists.
 Types, readers and display helpers live in **`src/lib/genericContent.ts`**
 (tested by `genericContent.test.ts`); `WeddingContent` in
 `src/lib/contentMerge.ts` is the JSON's type with these lists typed.
 
 | Field | Shape | Shown on |
 | --- | --- | --- |
-| `global.hosts[]` | `{ name, role }`. `role` (Groom, Debutante, Organizer…) is not shown to guests | Welcome and Entrance names (`"A & B"`, three or more `"A, B & C"`), loader and footer monogram (initials), logo `alt` |
+| `global.hosts[]` | `{ name, role }`. `role` (Groom, Bride) is not shown to guests | Welcome and Entrance names (`"A & B"`, three or more `"A, B & C"`), loader and footer monogram (initials), logo `alt` |
 | `entourage.groups[]` | `{ id, title, layout: 'pairs' \| 'list' \| 'featured', people: Person[], pairs: PersonPair[] }`; `Person` = `{ title, name, role, photo }` (`title` is the honorific, used by pairs), `PersonPair` = `{ left, right, together }` | People screen. `list` / `featured` groups use `people` and fill two columns side by side (featured = large names); `pairs` groups use `pairs`, full width, left and right facing each other; a pair that is `together` shares one phone line as "right & left" ("Mr. B & Mrs. A"). A group with no names is hidden |
 | `details.venues[]` | `{ id, title, subtitle, time, location, address, description, mapLink, calendarStart, calendarLoc, calendarDesc }` (all strings) | Venue cards, two per row (one or an odd last one centered); empty fields and buttons hidden. RSVP email lists every venue |
 | `dressCode.guidelines[]` | `{ id, title, text }` | Dress Code screen, two per row |
@@ -386,7 +387,7 @@ re-uploading. `firebasestorage.googleapis.com` stays in `next.config.ts`
 points there.
 
 Static assets (music, SVG logo, bundled images) live in `public/`. The
-templates' sample photos and neutral logo are in `public/templates/`
+wedding template's sample photos and neutral logo are in `public/templates/`
 (CC0 / public domain, listed in `public/templates/CREDITS.md`); a new event's
 content docs point at them as site paths (`/templates/<name>.webp`) until
 the client uploads their own.
