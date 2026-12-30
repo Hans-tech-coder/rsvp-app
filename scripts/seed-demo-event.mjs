@@ -37,8 +37,9 @@ const START = '2027-12-18T15:00';
 // Made for the demo, in the event's own Blob folder.
 const ORDER_OF_EVENTS = 'https://zclb8o6hebl8hcyr.public.blob.vercel-storage.com/events/demo/images/order-of-events.jpg';
 
-/** Unused codes that open the RSVP form. Each works once; a reset brings them back. */
-const INVITE_CODES = ['TRYME2', 'TRYME3', 'TRYME4', 'TRYME5', 'TRYME6'];
+/** Filled in on the code screen. Demo codes never run out (src/app/actions/rsvp.ts). */
+const DEMO_CODE = 'TRYME2';
+const INVITE_CODES = [DEMO_CODE, 'TRYME3', 'TRYME4', 'TRYME5', 'TRYME6'];
 
 const attire = (type, url) => ({ type, url });
 const outfit = (file) => `/images/dresscode/${file}`;
@@ -158,8 +159,12 @@ function buildDocs() {
     faq('Who can I contact for questions?', 'This is a demo website, so there is no one to call. Your own contact details will appear here.'),
   ];
 
-  // The demo sends no confirmation email (src/lib/email/sendRsvpConfirmation.ts).
-  docs.siteText = { rsvp: { hints: { email: 'This is a demo, so no email will be sent.' } } };
+  docs.entranceScreen.demoCode = DEMO_CODE;
+  // Demo RSVPs are neither saved (src/app/actions/rsvp.ts) nor emailed (src/lib/email/sendRsvpConfirmation.ts).
+  docs.siteText = {
+    entrance: { instructions: `This is a demo. Try the RSVP form\nwith the code ${DEMO_CODE}` },
+    rsvp: { hints: { email: 'This is a demo: nothing is saved or emailed.' } },
+  };
 
   return docs;
 }

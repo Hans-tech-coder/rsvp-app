@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion } from 'motion/react';
 import Image from 'next/image';
 import { InkRevealCanvas } from '@/components/ui/InkRevealCanvas';
@@ -17,12 +17,15 @@ interface EntranceScreenProps {
 }
 
 export function EntranceScreen({ onUnlock, onStartUnlock }: EntranceScreenProps) {
-  const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [isUnlocking, setIsUnlocking] = useState(false);
   const [isValidating, setIsValidating] = useState(false);
   
   const { content, eventId } = useWeddingContent();
+  // Only the public demo has one (scripts/seed-demo-event.mjs): filled in and readable, so visitors can walk in.
+  const { demoCode = '' } = content.entranceScreen as { demoCode?: string };
+  const [password, setPassword] = useState(demoCode);
+  const inputRef = useRef<HTMLInputElement>(null);
   const text = useSiteText();
   const logoUrl = content.global.logo;
   const [particles, setParticles] = useState<{ id: number; left: string; delay: string; duration: string; size: string }[]>([]);
@@ -40,14 +43,17 @@ export function EntranceScreen({ onUnlock, onStartUnlock }: EntranceScreenProps)
   }, []);
 
   const handleUnlock = async () => {
-    if (!password) return;
-    
-    setIsValidating(true);
-    setError(null);
+    if (isValidating) return;
 
     const inputCode = password.trim().toUpperCase();
+    if (!inputCode) {
+      setError(text.entrance.errors.empty);
+      inputRef.current?.focus();
+      return;
+    }
 
-
+    setIsValidating(true);
+    setError(null);
 
     // Verify against database
     const res = await verifyInviteCode(eventId, inputCode);
@@ -202,19 +208,26 @@ export function EntranceScreen({ onUnlock, onStartUnlock }: EntranceScreenProps)
               <div className="relative mb-8 group/input">
                 <div className="absolute -inset-1 bg-gradient-to-r from-accent/0 via-accent/20 to-accent/0 rounded-lg blur opacity-0 group-focus-within/input:opacity-100 transition duration-500"></div>
                 <input 
-                  type="password" 
+                  ref={inputRef}
+                  type={demoCode ? 'text' : 'password'}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setError(null);
+                  }}
+                  aria-label={text.entrance.codePlaceholder}
+                  aria-invalid={!!error}
+                  aria-describedby="invite-code-error"
                   onKeyDown={handleKeyDown}
                   placeholder={text.entrance.codePlaceholder} 
                   className="relative w-full bg-surface/60 border border-accent/30 rounded-sm text-accent tracking-[0.4em] text-center placeholder:tracking-widest placeholder:text-accent/30 py-4 px-4 focus:outline-none focus:border-accent focus:bg-surface/80 text-sm font-bold uppercase transition-all duration-300 shadow-inner" 
                 />
-                <div className={`absolute -bottom-6 left-0 right-0 text-[10px] text-red-400 tracking-wider text-center transition-opacity duration-300 font-medium ${error ? 'opacity-100' : 'opacity-0'}`}>
-                  {error || text.entrance.errors.invalid}
+                <div id="invite-code-error" role="alert" className={`absolute -bottom-6 left-0 right-0 text-[10px] text-red-400 tracking-wider text-center transition-opacity duration-300 font-medium ${error ? 'opacity-100' : 'opacity-0'}`}>
+                  {error}
                 </div>
               </div>
               
-              <button disabled={isValidating || !password} onClick={handleUnlock} className="relative w-full overflow-hidden bg-primary/90 border border-accent/30 text-accent hover:bg-primary hover:border-accent hover:text-accent-light px-6 py-4 text-xs tracking-[0.3em] font-medium transition-all duration-500 uppercase rounded-sm group/btn shadow-lg hover:shadow-accent/20 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
+              <button disabled={isValidating} onClick={handleUnlock} className="relative w-full overflow-hidden bg-primary/90 border border-accent/30 text-accent hover:bg-primary hover:border-accent hover:text-accent-light px-6 py-4 text-xs tracking-[0.3em] font-medium transition-all duration-500 uppercase rounded-sm group/btn shadow-lg hover:shadow-accent/20 flex items-center justify-center gap-2 disabled:opacity-70 disabled:cursor-not-allowed">
                 {isValidating && <Loader2 className="w-4 h-4 animate-spin text-accent" />}
                 <span className="relative z-10">{isValidating ? text.entrance.validating : text.entrance.button}</span>
                 <div className="absolute inset-0 h-full w-0 bg-white/10 group-hover/btn:w-full transition-all duration-500 ease-out z-0"></div>

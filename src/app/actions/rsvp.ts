@@ -15,6 +15,9 @@ const TOO_MANY = 'Too many wrong codes. Please wait a few minutes and try again.
 // A failed count must not turn a wrong code into "failed to verify".
 const countWrongCode = (ip: string) => recordWrongInviteCode(ip).catch((error) => console.error('Invite rate limit write failed:', error));
 
+/** The public demo (`demo: true` on the event doc, scripts/seed-demo-event.mjs): its codes never run out and its RSVPs are not saved. */
+const isDemo = (event: FirebaseFirestore.DocumentSnapshot) => event.get('demo') === true;
+
 export async function verifyInviteCode(eventId: string, inviteCode: string) {
   try {
     const ip = visitorIp(await headers());
@@ -31,7 +34,7 @@ export async function verifyInviteCode(eventId: string, inviteCode: string) {
     }
 
     const guestData = guestDoc.data() as Guest;
-    if (guestData.codeStatus === 'used') {
+    if (guestData.codeStatus === 'used' && !isDemo(await getAdminDb().doc(paths.event(eventId)).get())) {
       return { valid: false, code: 'used' as const, error: 'This invite code has already been used.' };
     }
 
@@ -93,11 +96,14 @@ export async function submitRsvp(
     const guestRef = getAdminDb().doc(paths.guest(eventId, inviteCode));
 
     await getAdminDb().runTransaction(async (transaction) => {
-      const guestDoc = await transaction.get(guestRef);
+      const [guestDoc, event] = await transaction.getAll(guestRef, getAdminDb().doc(paths.event(eventId)));
 
       if (!guestDoc.exists) {
         throw new Error('Invalid invite code');
       }
+
+      // Strangers try the demo: keep none of what they type, and leave the code open for the next one.
+      if (isDemo(event)) return;
 
       const guestData = guestDoc.data() as Guest;
 

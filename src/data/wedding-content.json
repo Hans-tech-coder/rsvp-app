@@ -867,6 +867,7 @@
       "granted": "Access Granted",
       "preparing": "Preparing your royal invitation...",
       "errors": {
+        "empty": "Please enter your invite code first.",
         "invalid": "Invalid invite code.",
         "used": "This invite code has already been used.",
         "failed": "Failed to verify code. Please try again.",

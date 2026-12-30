@@ -106,7 +106,11 @@ may now be a different screen.
    `onUnlock(code)` (stores the code, closes the overlay). After 10 wrong codes
    in 15 minutes from one IP it shows site text `entrance.errors.tooMany`
    until the window ends (`src/lib/inviteRateLimit.ts`); `submitRsvp` answers
-   the same way (shown with that text on the form).
+   the same way (shown with that text on the form). The button stays active
+   with an empty box: it shows `entrance.errors.empty` and focuses the box.
+   The public demo (`demo: true` event) differs: `entranceScreen.demoCode` is
+   filled in and readable, its codes never run out, and `submitRsvp` answers
+   success without saving or emailing anything.
 3. `RsvpScreen` validates in the browser first (`validateRsvp`, form is
    `noValidate`): full name (two words), email, phone (country minimum digits),
    attendance (no default; the guest must pick) and the privacy box are

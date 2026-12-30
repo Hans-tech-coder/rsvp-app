@@ -80,6 +80,7 @@ export const SITE_TEXT_GROUPS: SiteTextGroup[] = [
       { path: 'entrance.validating', label: 'Button while checking the code', max: TEXT_LIMITS.button },
       { path: 'entrance.granted', label: 'Message when the code is accepted' },
       { path: 'entrance.preparing', label: 'Line below it' },
+      { path: 'entrance.errors.empty', label: 'Error: no code typed' },
       { path: 'entrance.errors.invalid', label: 'Error: code does not exist' },
       { path: 'entrance.errors.used', label: 'Error: code already used' },
       { path: 'entrance.errors.failed', label: 'Error: could not check the code' },
