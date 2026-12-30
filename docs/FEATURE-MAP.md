@@ -128,7 +128,7 @@ server actions and then `router.refresh()`.
 | Activity log: write after each admin mutation, read for the Team page | `src/lib/auditLog.ts` (`logActivity`, `readActivity`, server only) |
 | Give pre-F10 admins and invites a role in an event (dry run / `--write` / `--verify`) | `scripts/migrate-members-f10.js` |
 | Clear a bad session and go to login | `src/app/api/logout/route.ts` |
-| RSVP confirmation email to the guest (sender name / reply-to from `settings/email`) | `src/lib/email/sendRsvpConfirmation.ts`, called via `after()` in `submitRsvp` |
+| RSVP confirmation email to the guest (sender name / reply-to from `settings/email`; none for the demo event) | `src/lib/email/sendRsvpConfirmation.ts`, called via `after()` in `submitRsvp` |
 | Sending email (Gmail SMTP today; the one place to add a transactional provider) | `src/lib/email/sender.ts` (`sendEmail`, `senderAddress`) |
 | Event email settings: shape, reading, form check | `src/lib/email/emailSettings.ts`, tested by `emailSettings.test.ts` |
 | Firestore paths: every collection and doc path, event-scoped (`paths`, `DEFAULT_EVENT_ID` (env `NEXT_PUBLIC_DEFAULT_EVENT_ID`), `isValidEventId`, `isFreeEventId` (not a route), `toEventId` (name → link)) | `src/lib/eventPaths.ts`, tested by `src/lib/eventPaths.test.ts` |
@@ -138,6 +138,7 @@ server actions and then `router.refresh()`.
 | Firebase admin init (env parsing) | `src/lib/firebase/admin.ts` |
 | Firestore / Storage rules | `firestore.rules`, `storage.rules`, `firebase.json`, `.firebaserc` |
 | Shared types | `src/types/index.ts` |
+| Public demo event `/demo` (made-up couple, wedding template + fuller sample texts; dry run / `--write` creates or resets it; stops if anything of the first couple would show) | `scripts/seed-demo-event.mjs` |
 | Pull Firestore content into JSON | `scripts/sync-content.js` |
 | Invite a platform owner (`--super`) or an event member (`--event <id> [--role organizer|client]`) | `scripts/add-admin.js` |
 | Push guardrail & Git `pre-push` hook (blocked-file & secret scan, `lint`, `test`, `build`; `"push the changes"` skill) | `scripts/guardrail-push.mjs`, `.githooks/pre-push`, `.agents/skills/push-changes/SKILL.md`, `.claude/skills/push-changes/SKILL.md` |

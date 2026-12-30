@@ -272,6 +272,7 @@ export function buildEmail(data: RsvpEmailData, content: EmailContent, siteUrl: 
 }
 
 export async function sendRsvpConfirmation(eventId: string, data: RsvpEmailData) {
+  if (await isDemoEvent(eventId)) return;
   const [content, settings] = await Promise.all([loadEmailContent(eventId), loadEmailSettings(eventId)]);
   const { subject, html, text } = buildEmail(data, content, getEventUrl(eventId));
 
@@ -283,6 +284,17 @@ export async function sendRsvpConfirmation(eventId: string, data: RsvpEmailData)
     fromName: settings.senderName || content.couple,
     replyTo: settings.replyTo,
   });
+}
+
+/** The public demo (`demo: true`, scripts/seed-demo-event.mjs) emails no one: the sender is the owner's own address. */
+async function isDemoEvent(eventId: string) {
+  try {
+    return (await getAdminDb().doc(paths.event(eventId)).get()).get('demo') === true;
+  } catch (error) {
+    // A failed read must not cost a real guest their confirmation.
+    console.error('RSVP email: demo check failed, sending:', error);
+    return false;
+  }
 }
 
 async function loadEmailSettings(eventId: string) {

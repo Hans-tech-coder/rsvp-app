@@ -23,6 +23,13 @@ when you find or fix one of these.
   must not import the JSON". The admin chunks still hold generic wedding
   wording from the editors' own `|| "…"` fallbacks and entourage group
   titles (`Principal Sponsors`), nothing naming a couple.
+- Public demo at `/demo` (Dec 2026): a separate event with a made-up couple,
+  on the same code and design as every event. Its RSVP codes (`TRYME2` to
+  `TRYME6`) work once each and an RSVP there is stored, but no confirmation
+  email is sent (`demo: true` on the event doc). Gift claims need no code.
+  `node scripts/seed-demo-event.mjs --write` resets it; move its date (`START`
+  and the texts that name it) before 2027-12-18. The Welcome 3D effect is off
+  there (no depth map for its photo).
 - Invite-code RSVP with one-time codes (transaction-safe).
 - Curated registry with claim limits (transaction-safe) and bank-transfer info.
 - Admin: dashboard counts, invite generation + message template, RSVP list with
