@@ -8,7 +8,7 @@ import crypto from 'crypto';
 import { paths } from '@/lib/eventPaths';
 import { updateTag } from 'next/cache';
 import { registryGiftsTag } from '@/lib/registryGifts';
-import { getSiteContent } from '@/lib/siteContentServer';
+import { getSiteGlobal } from '@/lib/siteContentServer';
 import { getEventUrl } from '@/lib/siteUrl';
 
 /**
@@ -190,7 +190,7 @@ ${couple}`;
 
 /** Used until the admin saves their own; links to this event's site. */
 async function getDefaultInviteTemplate(eventId: string) {
-  const { global } = await getSiteContent(eventId);
+  const global = await getSiteGlobal(eventId);
   return defaultInviteTemplate(getEventUrl(eventId), global.coupleNameFormat);
 }
 

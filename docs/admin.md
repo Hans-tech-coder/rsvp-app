@@ -50,7 +50,7 @@ link to it (`components/NoEvent.tsx`).
 `/admin` (`page.tsx` server, `EventsClient.tsx`) lists every event the
 account may open: all of them for an owner, the memberships for anyone else.
 Each card shows the name, link, the date the guest site shows, the
-account's role, badges (Open now, Home page = the default event,
+account's role, badges (Open now, Main event = the default event,
 Live / Archived) and the RSVP counts (attending, not attending, no reply yet,
 invites; Firestore count queries). Archived events are listed apart, below.
 
@@ -77,9 +77,9 @@ invites; Firestore count queries). Archived events are listed apart, below.
   page a 404; nothing is deleted. Admins can still open and preview it.
 - **Delete** (owners only): type the link to confirm; deletes the event doc
   and every subcollection. Uploaded images stay in Blob (F13).
-- The default event (`/` opens it) cannot be renamed, archived or deleted.
+- The default event ("Main event") cannot be renamed, archived or deleted.
 - Links equal to a top-level route or `public/` folder (`admin`, `api`,
-  `images`) are refused (`isFreeEventId`).
+  `images`, `landing`, `templates`) are refused (`isFreeEventId`).
 
 The sidebar's **event switcher** (`EventSwitcher.tsx`, above the nav) shows
 the current event and lists the account's events (archived ones marked) plus

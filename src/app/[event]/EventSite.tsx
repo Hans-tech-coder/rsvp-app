@@ -1,7 +1,9 @@
 import { AudioPlayer } from '@/components/AudioPlayer';
+import { DemoPalette } from '@/components/DemoPalette';
 import { ThemeStyle } from '@/components/ThemeStyle';
 import { SiteTextProvider } from '@/contexts/SiteTextContext';
 import { WeddingContentProvider } from '@/contexts/WeddingContentContext';
+import { DEMO_EVENT_ID } from '@/lib/demoPalette';
 import type { EventSiteData } from '@/lib/eventSite';
 import { GuestSite, type PreviewControl } from './GuestSite';
 
@@ -14,6 +16,7 @@ export function EventSite({ eventId, site, preview }: { eventId: string; site: E
   return (
     <SiteTextProvider value={site.siteText}>
       <ThemeStyle theme={site.theme} />
+      {eventId === DEMO_EVENT_ID && !preview && <DemoPalette />}
       <WeddingContentProvider eventId={eventId} content={site.content}>
         <GuestSite screens={site.screens} preview={preview} />
       </WeddingContentProvider>

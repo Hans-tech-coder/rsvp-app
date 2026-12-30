@@ -18,7 +18,10 @@ import { LoadingScreen } from '@/components/screens/LoadingScreen';
 import { WeddingCursor } from '@/components/effects/WeddingCursor';
 import { useWeddingContent } from '@/contexts/WeddingContentContext';
 import { getImageProps } from 'next/image';
+import Link from 'next/link';
+import { X } from 'lucide-react';
 import { useSiteText } from '@/contexts/SiteTextContext';
+import { DEMO_EVENT_ID } from '@/lib/demoPalette';
 import { LOCKED_SCREEN, screenLabel, visibleScreens, type ScreenConfig, type ScreenType } from '@/lib/screens';
 import { EditMarkersProvider } from '@/contexts/EditMarkersContext';
 
@@ -353,6 +356,19 @@ function MainApp({ screens, preview }: { screens: ScreenConfig[]; preview?: Prev
               </motion.button>
             )}
           </AnimatePresence>
+
+          {/* The way back to the landing page. The public demo only. Not on the code screen: on short phones it would cover the button there. */}
+          {eventId === DEMO_EVENT_ID && !preview && !isLightboxOpen && !showEntranceScreen && (
+            <Link
+              href="/"
+              data-suppress-audio-autoplay="true"
+              aria-label="Exit demo, back to the home page"
+              className="fixed z-[40] bottom-6 left-6 h-11 px-5 rounded-full bg-surface/80 backdrop-blur-sm border border-ink/30 flex items-center gap-2 whitespace-nowrap font-body text-sm text-ink hover:bg-primary hover:border-primary transition-colors duration-300"
+            >
+              <X aria-hidden className="w-4 h-4" />
+              Exit demo
+            </Link>
+          )}
 
           {/* Screens with Framer Motion */}
           <div className="absolute inset-0 z-10 pointer-events-none">

@@ -1,9 +1,8 @@
 # Guest site (`/<eventId>`)
 
 Each event's guest site lives at **`/<eventId>`** (e.g. `/hans-and-czay`).
-`src/app/page.tsx` redirects `/` to the default event (`DEFAULT_EVENT_ID` in
-`src/lib/eventPaths.ts`, override with `NEXT_PUBLIC_DEFAULT_EVENT_ID`), so old
-links to the bare domain keep working. An unknown or invalid event ID is a 404.
+`/` is the public landing page (see "Landing page" below), not an event: a
+guest needs the full link. An unknown or invalid event ID is a 404.
 
 `src/app/[event]/page.tsx` (server) reads the event's content and site text,
 sets the title and link preview, and renders the cached page (see Caching in
@@ -195,7 +194,9 @@ transaction rejects when `currentCount >= maxCount`.
   so dark areas do not turn orange). The optional `unlit` ellipse gets no light;
   it is set on the groom's hair. It runs only when the photo URL has
   a map in `DEPTH_MAPS`
-  (`src/lib/welcomeDepthMaps.ts`); otherwise, under reduced motion, or without WebGL, the
+  (`src/lib/welcomeDepthMaps.ts`), which `buildEventSite` puts in
+  `content.welcomeDepthMap` (guest components never import that file: its photo
+  URL would then be in the JavaScript of every event and of `/demo`); otherwise, under reduced motion, or without WebGL, the
   flat photo + `TwinkleSparks` render. With the scene on, `MotionHint` shows
   just above the countdown (absolute inside the countdown group; one line and
   more compact on screens under 700 px tall) 2.6 s after
@@ -298,7 +299,7 @@ click throws a gold sparkle burst. The particles are drawn on one fixed canvas
 
 ## Music
 
-`AudioPlayer` (mounted in `src/app/[event]/page.tsx` and the 404's `NotFoundPage` with
+`AudioPlayer` (mounted in `src/app/[event]/EventSite.tsx` with
 the event's `content/music`, see `docs/content-system.md`) renders `<audio id="wedding-bg-music"
 src=… preload="none">` and a toggle: the event's uploaded track, or
 `/bg-music.mp3` when none. When the event turned music off it renders nothing
@@ -342,39 +343,56 @@ The controls sit bottom-right (`#audio-controls`, hidden while
   end with `<EmbeddedFooter />`.
 - Fixed controls: back (top-left) and menu (top-right) at `z-[40]`; menu overlay
   `z-[60]`; entrance overlay `z-[100]`.
+- `/demo` only (`eventId === 'demo'` in `GuestSite.tsx`): an "Exit demo" link to
+  `/` at the bottom left on every screen; hidden on the code screen (it would
+  cover the button on short phones), while a photo is open and in the admin preview.
 - Colors and fonts: see `docs/conventions.md`.
 
 ## 404 page
 
 Any unknown URL, including an event ID that doesn't exist, renders
-`src/app/not-found.tsx` (the root `not-found`, HTTP 404, title from site text
-`notFound.pageTitle`), which shows `NotFoundScreen` for the **default event**.
-It is not a step and sits outside `WeddingContentProvider`: names, logo, venue
-and wedding date come from the default event's global settings, with its site
-text, theme and music, fetched in the browser from `/api/not-found`
-(`src/app/api/not-found/route.ts`: `getSiteContent(DEFAULT_EVENT_ID)` plus the
-JSON's Welcome photo, cached like the guest pages) by `NotFoundPage` when the
-404 shows; only the backdrop shows until it arrives. If the fetch fails it
-is tried once more after a second; if that fails too, a generic page shows
-(`FALLBACK_TEXT` in `NotFoundScreen.tsx`: "Page not found", "Back to the home
-page" → `/`, `DEFAULT_THEME`, plain gold numerals, petals; no logo, photo,
-countdown, music or event name). Next sends the root
-`not-found` UI with **every** page (so a `notFound()` in the browser can show
-it), so it must carry no data, or each event's page source would hold the
-default event's names, place and date. Only its `generateMetadata` reads on the
-server (it runs only for a real 404). The Welcome photo is the one in
-`src/data/wedding-content.json` (shows an admin change only after
-`npm run sync-content`); `NotFoundScreen.tsx` is in every page's JavaScript, so
-it never imports the JSON (see `docs/content-system.md`). `src/app/[event]/page.tsx` also calls `notFound()` in
+`src/app/not-found.tsx` (the root `not-found`, HTTP 404) with
+`NotFoundScreen`. It is static and names no event: neutral title, the "Wedding
+RSVP" text link, "404" filled with the landing page's table photo, "Page not
+found" and one button, "Back to the home page" → `/` (the landing page). No
+Firestore read, music, logo or saved step. Its words are typed in the file, not
+in Site Text. Colors and fonts are the defaults in `globals.css`;
+`FallingPetals` drifts behind (hidden under reduced motion).
+
+Next sends the root `not-found` UI with **every** page, so it must never carry
+an event's content. `src/app/[event]/page.tsx` also calls `notFound()` in
 `generateMetadata`; without it the root title replaced the 404 title after
-hydration. The days-to-wedding line is read on the client
-(`useSyncExternalStore`), because the page is prerendered. It uses the inner
-screens' `primary` backdrop and their `primary` button (text in `accent-light` for
-contrast), in the default event's theme. The logo is the original monogram, static, with an embossed
-look (`.t-emboss` in `globals.css`), and `FallingPetals`
-drifts behind the text (24 petals, 12 on phones; seeded values so server and
-client match; transform-only CSS). Under reduced motion the petals are hidden.
-Its one action links
-to `/` (the default event), which resumes the guest's saved step from
-`localStorage`. `NotFoundPage` mounts `AudioPlayer`, `ThemeStyle` and its own
-`SiteTextProvider`.
+hydration.
+
+## Landing page
+
+`/` (`src/app/page.tsx` → `src/components/landing/LandingPage.tsx`) presents the
+product to people without an invitation. Static, no Firestore.
+
+- **Privacy rule.** The page, its metadata, images, links, prefetches and
+  JavaScript never hold a real event's name, photo, date, place, contact or
+  guest data. The only wedding it opens is `/demo`. Check after a change: build,
+  start, load `/` and scroll it, then search every response for the couple's
+  names and photo files (including the prefetched `/demo`).
+- **Images** (`public/landing/`) are screenshots of `/demo` (retake them there,
+  without the dev badge), sample photos and a generated table photo. The guest
+  names in the organizer table are made up. The RSVP steps use separate square
+  captures on phones (`demo-rsvp-*-square.webp`, taken at 280 px wide) so no
+  sentence is cut. Sample photos are copies from `public/templates/` with the
+  sources in its `CREDITS.md`; `guest-suit.webp` is `attire-tuxedo-boutonniere.webp`.
+- **Copy** is typed in `LandingPage.tsx`; it is not event content and has no
+  editor. Say only what the app does today, no prices, customers or numbers.
+- **Palette picker.** The palette chosen under "Make it yours." is kept in the
+  browser (`localStorage` `demo-palette`, `src/lib/demoPalette.ts`) and `/demo`
+  opens in it. `EventSite` mounts `DemoPalette` for the live `demo` event only:
+  it adds one `:root[data-demo-palette="<id>"]` color rule per palette and sets
+  that attribute on `<html>` (inline script on a full load, layout effect when
+  coming from `/`). Nothing is written to Firestore and no other event has the
+  rules. Without a choice the demo keeps its own theme. Colors only: the demo's
+  dress code swatches and photos are content and do not change.
+- **Look:** light page, Cinzel + Inter, own tokens (see "Landing page tokens" in
+  `docs/conventions.md`). Tested from 320 to 1920 px.
+- **Motion:** the hero text rises once in CSS; the rest uses `reveals.ts`
+  (`data-reveal="rise|frame|sequence-x|sequence-y"`, `data-reveal-delay`,
+  `data-reveal-group`): only what is still below the screen is hidden, each
+  plays once, and nothing is hidden without JavaScript or under reduced motion.

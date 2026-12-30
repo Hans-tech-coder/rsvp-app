@@ -6,7 +6,7 @@ import { getAdminDb } from '@/lib/firebase/admin';
 import { requireEventRole } from '@/lib/requireAdmin';
 import { logActivity } from '@/lib/auditLog';
 import { canEditDesign, canEditDoc, keepsScreenOrder } from '@/lib/permissions';
-import { DEFAULT_EVENT_ID, isValidEventId, paths } from '@/lib/eventPaths';
+import { isValidEventId, paths } from '@/lib/eventPaths';
 import {
   addVersion, isEditableDocId, isSameDraft, nextDraftData, seedVersions, toPlain, versionInfo,
   type DocData, type DraftDoc, type StoredVersion, type VersionInfo,
@@ -68,12 +68,10 @@ async function readVersions(get: (ref: DocumentReference) => Promise<DocumentSna
 
 /**
  * Rebuilds the event's cached guest page (content, title, link preview) on its
- * next visit. The 404 page shows the default event, so publishing that event
- * refreshes the whole site.
+ * next visit.
  */
 function refreshGuestSite(eventId: string) {
-  if (eventId === DEFAULT_EVENT_ID) revalidatePath('/', 'layout');
-  else revalidatePath(`/${eventId}`);
+  revalidatePath(`/${eventId}`);
 }
 
 /**

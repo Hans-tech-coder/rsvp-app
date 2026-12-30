@@ -380,6 +380,64 @@ html.t-cursor-on :is(textarea, [contenteditable=""], [contenteditable="true"], i
   --font-body: var(--font-inter), sans-serif;         /* UI text, the default */
 }
 
+/* Landing page (`/`) design tokens. Scoped with :has() because the guest site
+   and admin use the same names (--color-surface, --color-accent) for their
+   dark theme: these values exist only while the landing page is on screen.
+   Styles: src/components/landing/landing.css. */
+:root:has(.landing) {
+  --color-canvas: #FCFAF6;
+  --color-surface: #FFFDFB;
+  --color-surface-alt: #EEEAE7;
+  --color-text: #12100E;
+  --color-text-muted: #4F4D4A;
+  --color-divider: #DAD7D4;
+  --color-control-border: #6B6866;
+  --color-accent: #800020;
+  --color-accent-hover: #2E000B;
+  --color-on-accent: #FCFAF6;
+  --color-accent-text: #800020;
+  --color-focus-ring: #800020;
+  --font-primary: var(--font-cinzel), serif;
+  --font-secondary: var(--font-inter), sans-serif;
+  --text-display: clamp(2.375rem, 1.45rem + 3.9vw, 5.5rem);
+  --text-h1: clamp(2.25rem, 1.5rem + 3vw, 4.5rem);
+  --text-h2: clamp(1.875rem, 1.35rem + 2.2vw, 3.5rem);
+  --text-h3: clamp(1.1875rem, 1.1rem + 0.35vw, 1.4375rem);
+  --text-body: clamp(1.0625rem, 1rem + 0.25vw, 1.25rem);
+  --text-small: 0.9375rem;
+  --text-label: 0.8125rem;
+  --radius-1: 6px;
+  --radius-2: 10px;
+  --radius-3: 16px;
+  --radius-pill: 999px;
+  --space-section: clamp(4.5rem, 9vw, 8.5rem);
+  --space-gutter: clamp(1.25rem, 3.5vw, 3.25rem);
+  --space-stack: clamp(1.25rem, 2vw, 2rem);
+  /* The two button styles keep these colors inside .landing-dark too */
+  --button-primary: var(--color-accent);
+  --button-primary-text: var(--color-on-accent);
+  --button-primary-hover: var(--color-accent-hover);
+  --button-secondary: var(--color-canvas);
+  --button-secondary-text: var(--color-text);
+  --button-secondary-hover: var(--color-surface-alt);
+}
+/* Its dark areas: navigation, hero, closing and footer */
+.landing-dark {
+  --color-canvas: #12100E;
+  --color-surface: #1A1715;
+  --color-surface-alt: #1C1A18;
+  --color-text: #FCFAF6;
+  --color-text-muted: #A19E9B;
+  --color-divider: #302D2B;
+  --color-control-border: #888683;
+  --color-accent: #C5A059;
+  --color-accent-hover: #E0C79B;
+  --color-on-accent: #12100E;
+  --color-accent-text: #C5A059;
+  --color-focus-ring: #E0C79B;
+  --button-primary-hover: var(--color-primary-light);
+}
+
 :root {
   --background: var(--color-surface);
   --foreground: var(--color-ink);
@@ -445,15 +503,6 @@ body {
 @keyframes t-petal-spin {
   from { transform: rotate(var(--petal-tilt)) rotate3d(1, 0.4, 0.2, 0deg); }
   to   { transform: rotate(var(--petal-tilt)) rotate3d(1, 0.4, 0.2, 360deg); }
-}
-
-/* Embossed logo (NotFoundScreen.tsx): a light edge above-left and a dark edge
-   below-right make the monogram look pressed up from the page. Static. */
-.t-emboss {
-  filter:
-    drop-shadow(-1px -1px 0 color-mix(in srgb, var(--color-ink) 55%, transparent))
-    drop-shadow(2px 3px 1px color-mix(in srgb, black 85%, transparent))
-    drop-shadow(0 6px 10px color-mix(in srgb, black 40%, transparent));
 }
 
 @media (prefers-reduced-motion: reduce) {

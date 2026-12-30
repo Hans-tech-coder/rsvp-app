@@ -6,6 +6,7 @@ import {
   type Guideline, type PeopleGroup, type Venue,
 } from './genericContent';
 import type { SiteText } from './siteText';
+import type { DepthMap } from './welcomeDepthMaps';
 
 // How the guest site's content is built: the defaults with each event's
 // Firestore `content/{doc}` overrides on top. Pure, and the defaults are an
@@ -21,6 +22,8 @@ export type WeddingContent = Omit<ContentJson, 'entourage' | 'details' | 'dressC
   entourage: Omit<ContentJson['entourage'], 'groups'> & { groups: PeopleGroup[] };
   details: Omit<ContentJson['details'], 'venues'> & { venues: Venue[] };
   dressCode: Omit<ContentJson['dressCode'], 'guidelines'> & { guidelines: Guideline[] };
+  /** The Welcome photo's 3D map, when it has one (buildEventSite). */
+  welcomeDepthMap?: DepthMap;
 };
 export type SiteGlobal = WeddingContent['global'];
 

@@ -91,6 +91,17 @@ Match the code around you. These are the patterns the codebase already uses.
   admin can reorder words. `aria-*` labels and image `alt` text are the
   current exception. Checklist: `docs/content-system.md`.
 
+### Landing page tokens
+
+The landing page (`/`) is the exception to the dark look, the editable words and
+`ScrollMotion`. Its colors, type sizes, spacing, radii and button colors are
+tokens in one block in `globals.css`, `:root:has(.landing)`, with `.landing-dark`
+for dark areas. They are scoped because the guest site and admin use the same
+names (`--color-surface`, `--color-accent`) with other values. Classes are
+`lp-*` in `src/components/landing/landing.css`: use the tokens, no new hex; two
+button styles (`lp-btn-primary`, `lp-btn-secondary`) and one label style
+(`lp-label`). The page scrolls natively and reveals with `reveals.ts`.
+
 ## Motion
 
 - Screen-level motion: Motion 12 (`motion.div`, `AnimatePresence`), imported

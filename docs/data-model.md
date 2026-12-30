@@ -17,7 +17,8 @@ docs write event subcollections short: `guests` means
 `events/{eventId}/guests`, `content/<doc>` means `events/{eventId}/content/<doc>`.
 
 The default event is `hans-and-czay` (`DEFAULT_EVENT_ID`, override with
-`NEXT_PUBLIC_DEFAULT_EVENT_ID`): `/` opens it. Admins add more from All
+`NEXT_PUBLIC_DEFAULT_EVENT_ID`): the admin's fallback event, which cannot be
+renamed, archived or deleted. `/` is the landing page and reads no event. Admins add more from All
 Events (`/admin`, F11). The event ID is also its URL: the guest site
 is `/<eventId>` (`src/app/[event]/page.tsx`), and an ID without an
 `events/{eventId}` doc, or an archived event, is a 404. The admin pages edit
@@ -38,7 +39,7 @@ in that event (`docs/security.md`). Event IDs that equal a top-level route or `p
 | `…/settings` | `inviteTemplate`, `permissions`, `editLock`, `email` | `updateInviteMessageTemplate`; `setClientDesign` (`team.ts`); `holdEditLock` / `releaseEditLock` (`editLock.ts`); `saveEmailSettings` (`settings.ts`) | `getInviteMessageTemplate`; `getEventAccess` (`requireAdmin.ts`); `holdEditLock`; the Settings page and the RSVP email (`email`). Server only |
 | `…/members` | Firebase Auth UID (F10) | `addMember`, `changeMemberRole`, `removeMember` (`team.ts`); `createSessionCookie` (claims an invite); `scripts/migrate-members-f10.js` | `getEventAccess`, the Team page. Server only |
 | `…/auditLog` | auto ID (F10) | `logActivity` (`src/lib/auditLog.ts`) after each admin mutation | `readActivity` (Team page). Server only |
-| `…/content` | one doc per screen (below) + old `<doc>_backup` (no longer written, F9) | `publishDraft` (`src/app/actions/content.ts`), copying the doc's draft. Editors no longer write it from the browser | the server only (admin SDK, `src/lib/siteContentServer.ts`): all screen docs + `siteText` + `theme` + `music` + `screens` by `getEventContent(eventId)` for the cached event page and its metadata; `globalSettings` + `siteText` + `theme` + `music` by `getSiteContent(eventId)` for the 404 page (through `/api/not-found`) and the default invite message; `globalSettings`, `details`, `dressCode`, `theme` by the RSVP email. The browser no longer reads `content` (the public read rule stays) |
+| `…/content` | one doc per screen (below) + old `<doc>_backup` (no longer written, F9) | `publishDraft` (`src/app/actions/content.ts`), copying the doc's draft. Editors no longer write it from the browser | the server only (admin SDK, `src/lib/siteContentServer.ts`): all screen docs + `siteText` + `theme` + `music` + `screens` by `getEventContent(eventId)` for the cached event page and its metadata; `globalSettings` by `getSiteGlobal(eventId)` for the default invite message; `globalSettings`, `details`, `dressCode`, `theme` by the RSVP email. The browser no longer reads `content` (the public read rule stays) |
 | `…/drafts` | the content doc's ID (`EDITABLE_DOC_IDS` in `src/lib/contentDrafts.ts`) | `saveDraft` (also editor autosave); deleted by `publishDraft` / `discardDraft` | `loadDraft` (editors), `getEventDraftDocs` (admin preview). Fields: `data` (the whole doc as it will be published), `updatedAt` (ms, strictly increasing; the editors' conflict check), `updatedBy` (admin email). Server only (no rule = no browser access) |
 | `…/contentVersions` | the content doc's ID | `publishDraft` (adds the published doc on top, keeps the last 10, fewer if they pass ~900 KB) | `loadDraft` / `saveDraft` / `publishDraft` return the list without data; `getVersion` one version's `data`. Field: `items[]` of `{ id, publishedAt, publishedBy, label?, data }`. Before a doc's first publish the list is made up from the live doc and `<doc>_backup` and stored on that publish. Server only |
 | `rateLimits` (global, F13) | sha256 of the visitor's IP (the IP is not stored) | `recordWrongInviteCode` (`src/lib/inviteRateLimit.ts`) on a wrong invite code | `isInviteGuessBlocked` (`verifyInviteCode`, `submitRsvp`). Fields: `failures`, `windowStart` (ms), `expiresAt` (for a Firestore TTL policy; none set up yet, so old docs stay, one tiny doc per visitor who typed a wrong code). Server only (no rule = no browser access) |
@@ -173,7 +174,7 @@ account's events, G = an event's guests, F = registry gifts.
 | What | Reads | When |
 | --- | --- | --- |
 | Guest page `/<eventId>` | 0 from the cache; 17 on a rebuild (event doc + 16 content docs) | rebuild at most hourly per visited event, and after a Publish |
-| 404 page data `/api/not-found` | 0 cached; 4 on a rebuild | hourly at most |
+| Landing page `/`, 404 page | 0 | static |
 | Invite code check | 2 (rate limit + guest); a wrong code +1 read, +1 write | per try |
 | RSVP submit | 2 + 5 for the email (4 content docs + `settings/email`); 1 write | per RSVP |
 | Registry screen (`getRegistryGifts`) | 0 from the cache; F on a refill | refill after a gift is added, edited, deleted, reset or claimed (tag `registry-gifts:<eventId>`), or hourly at most |
@@ -213,11 +214,11 @@ if present, overrides it (merge rules in `docs/content-system.md`).
 | `theme` | not in the JSON: `{ preset, colors: { primary, accent, surface, ink, primaryLight, primaryDeep, accentLight, accentDark, surfaceSoft }, fontPairing }`, each color `#RRGGBB`; `preset` is a preset id from `src/lib/theme.ts` or `custom`; `fontPairing` an id from `src/lib/fonts.ts` (`classic`, `romantic`, `garden`, `modern`, `glamour`; missing = `classic`). No doc = the Wedding default (Burgundy & Gold, Classic). Read on the server only (`mergeTheme`), written as a `:root` style. | `ThemeEditor.tsx` ("Colors & Fonts" tab) |
 | `music` | not in the JSON: `{ enabled, url, fileName, volume }`. `url` is an https Blob URL or `''` (= `public/bg-music.mp3`); `fileName` the upload's original name (editor only); `volume` the starting volume, 0.1–1. No doc = on, default track, 0.5. Read on the server only (`mergeMusic`), passed to `AudioPlayer`. | `MusicEditor.tsx` ("Music" tab) |
 | `screens` | not in the JSON: `{ screens: [{ type, enabled, label }] }`, array order = step order. `type` one of `SCREEN_TYPES` in `src/lib/screens.ts` (`welcome`, `ourStory`, `entourage`, `details`, `dressCode`, `gallery`, `faqs`, `registry`, `rsvpCta`, `rsvp`; also the `siteText.menu` keys); `enabled` false hides it from the flow and menu; `label` the menu name (max 30) or `''` = `siteText.menu[type]`. No doc = Wedding order, all shown. Read on the server only (`mergeScreens`: drops unknown/repeated types, re-adds missing ones, keeps `welcome` first and on), passed to `GuestSite`. | `ScreensEditor.tsx` ("Screens & Menu" tab) |
-| `siteText` | `siteText`: small UI wording grouped by screen (`common`, `menu`, `loading`, `welcome`, `motionHint`, `music`, `entrance`, `ourStory`, `details`, `dressCode`, `registry`, `curatedRegistry`, `giftModal`, `rsvp`, `phone`, `footer`, `notFound`, `seo`), every leaf a string. Read **on the server only**, into `SiteTextProvider` (not `WeddingContentContext`). | `SiteTextEditor.tsx` ("Site Text" tab) |
+| `siteText` | `siteText`: small UI wording grouped by screen (`common`, `menu`, `loading`, `welcome`, `motionHint`, `music`, `entrance`, `ourStory`, `details`, `dressCode`, `registry`, `curatedRegistry`, `giftModal`, `rsvp`, `phone`, `footer`, `seo`), every leaf a string. Read **on the server only**, into `SiteTextProvider` (not `WeddingContentContext`). | `SiteTextEditor.tsx` ("Site Text" tab) |
 
 `global.coupleNameFormat` ("Hans & Czay", "Ana's 18th", "ACME Summit 2027";
 "Display Name" in the editor) is the event's name as written in a sentence:
-metadata, the 404 page, the RSVP email, `{couple}` in site text. The key kept
+metadata, the RSVP email, `{couple}` in site text. The key kept
 its old name so saved site text and docs need no change.
 `global.dateShort` and `global.dateFull` were removed from the JSON in Oct 2026
 (nothing showed them); the live `globalSettings` doc may still hold them;

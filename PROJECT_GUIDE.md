@@ -28,14 +28,17 @@ and when they disagree, fix the doc in the same change.
 ## 1. What the product is
 
 A **single-couple wedding website with RSVP and gift registry**, plus a private
-admin portal. Production URL: `https://hans-czay-wedding.vercel.app` (`/`
-redirects to the event, `/hans-and-czay`). **Weddings only** (owner's decision,
+admin portal. Production URL: `https://hans-czay-wedding.vercel.app`. `/` is
+a **public landing page** that shows only the demo wedding (`/demo`); it never
+links to or names a real event. The first couple's site stays at
+`/hans-and-czay`, by direct link. **Weddings only** (owner's decision,
 2026-12-28; the Debut, Birthday and Corporate templates were removed). Data and
 guest URLs are per event (`/<eventId>`), so it can hold more than one wedding.
 
 | Who | What they do | Where |
 | --- | --- | --- |
-| **Guests** (no account) | Step through up to 10 screens (by default welcome → our story → entourage → details → dress code → gallery → FAQs → registry → RSVP call-to-action → RSVP form; admins reorder, hide and rename them). Unlock the RSVP form with a one-time 6-character invite code. Claim a registry gift. | `/<eventId>` (one page, screens swap in place; `/` → default event) |
+| **Guests** (no account) | Step through up to 10 screens (by default welcome → our story → entourage → details → dress code → gallery → FAQs → registry → RSVP call-to-action → RSVP form; admins reorder, hide and rename them). Unlock the RSVP form with a one-time 6-character invite code. Claim a registry gift. | `/<eventId>` (one page, screens swap in place) |
+| **Visitors** (no invitation) | Read what the product does and open the demo. | `/` → `/demo` |
 | **Admins** (Google sign-in, by invite only; per event an **organizer** or a **client**, and platform **owners** who open every event) | Pick the event to work on (sidebar switcher; **All Events** lists them with RSVP counts and creates (a wizard: names, date, venue, palette), duplicates, re-links, archives and, for owners, deletes events). Generate and send invite codes, see RSVPs, manage registry gifts and claims, edit every text, image, color, font, the music, and which screens show in what order on the guest site. Edits are drafts (autosaved) until Publish; a preview shows the draft site and History restores earlier published versions. A **visual builder** (tablet and wider) shows the draft site with the sections and editors around it: click a section to edit it, live, with undo / redo. Clients cannot change the design (section order, colors & fonts, music) unless the event allows it; organizers manage the event's **Team** (members, invites, that switch, the activity log) and its **Settings** (email sender name and reply-to, storage used of the 200 MB cap; owners also delete unused files). One person at a time in the builder (Take over). A **Guide** page explains all this in plain words. | `/admin/**` |
 
 ---
@@ -81,7 +84,8 @@ node scripts/migrate-members-f10.js [--write | --verify] [--event <id>] [--role 
 (from the connected Blob store, `vercel env pull`), and `GMAIL_USER` +
 `GMAIL_APP_PASSWORD` (sender for RSVP confirmation emails; optional, emails are
 skipped without them). Optional, not secret: `NEXT_PUBLIC_DEFAULT_EVENT_ID`
-(where `/` goes; default `hans-and-czay`) and `NEXT_PUBLIC_SITE_URL` (public
+(the main event: admin fallback, cannot be renamed, archived or
+deleted; default `hans-and-czay`; `/` does not use it) and `NEXT_PUBLIC_SITE_URL` (public
 address for links that leave the site; on Vercel the production domain is used
 without it). `CRON_SECRET` (Vercel only: lets the daily Blob clean-up cron run).
 Never print, commit, or paste the secret values.
@@ -93,18 +97,17 @@ Never print, commit, or paste the secret values.
 ```
 src/
   app/
-    page.tsx                 redirects / to the default event
+    page.tsx                 / = the public landing page (components/landing), its metadata + link preview
     [event]/page.tsx         one event's guest site: server read, metadata, ISR cache -> EventSite.tsx (providers, <AudioPlayer/>)
     [event]/preview/page.tsx admin draft preview (/<eventId>?preview=<token>, rewritten in next.config.ts) -> PreviewSite.tsx (builds the site in the browser; live edits, hover/click for the builder)
     [event]/GuestSite.tsx    the whole step flow, driven by the event's screens list (client component)
     layout.tsx               theme script, metadataBase, mounts fonts.ts (reads no Firestore)
     fonts.ts                 every font of every pairing (next/font), CSS variables on <html>
-    not-found.tsx            404 for unknown URLs/events (default event's look)
+    not-found.tsx            404 for unknown URLs/events (static, names no event)
     globals.css              Tailwind @theme colors + font roles (Wedding default) + motion tokens + reveal CSS
     actions/                 server actions: rsvp.ts, registry.ts, admin.ts, auth.ts, content.ts (drafts, publish, versions), team.ts (members, invites), editLock.ts (builder lock), events.ts (new, duplicate, change link, archive, delete), settings.ts (email settings, upload problems, storage clean-up)
     api/download/route.ts    image download proxy (used by DetailsScreen)
     api/map-embed/route.ts   Google Maps share link -> embed of its place (DetailsScreen map window)
-    api/not-found/route.ts   the 404 page's content (default event), fetched by the 404 in the browser
     api/upload/route.ts      Vercel Blob upload token: event members, the event's folder, under its storage cap
     api/cron/blob-cleanup/   daily Vercel Cron (vercel.json): deletes Blob files nothing uses
     api/logout/route.ts      clears the session cookie, redirects to /admin/login
@@ -118,6 +121,8 @@ src/
       components/            AdminModal, TablePagination, ScreenList (reorder/show/rename screens), PreviewFrame (phone/desktop draft preview, builder canvas)
       dashboard|invites|guests|gifts|registry|login/
   components/
+    DemoPalette.tsx          /demo only: shows the palette picked on the landing page (that browser only)
+    landing/                 the landing page at /: LandingPage (sections, copy), LandingNav, DemoStrip, PalettePicker, LandingBehavior + reveals.ts, landing.css; images in public/landing/
     screens/                 one file per guest screen (+ GiftSelectionModal, LoadingScreen)
     ui/                      reusable visual pieces (TextsReveal, RevealImage, sliders, gallery…)
     effects/                 TwinkleSparks, FallingPetals (404 page), WeddingCursor, DepthParallaxScene
@@ -141,6 +146,7 @@ src/
   lib/auditLog.ts            event activity log: logActivity, readActivity (server only)
   lib/siteText.ts            SiteText type, merge, {placeholder} fill (+ .test.ts)
   lib/theme.ts               event colors + font pairing: tokens, presets, mergeTheme, contrast (+ .test.ts); applied by components/ThemeStyle.tsx
+  lib/demoPalette.ts         DEMO_EVENT_ID, the landing page's palettes, saving and applying the pick on /demo (+ .test.ts)
   lib/fonts.ts               font roles (heading/elegant/body), families, pairings (+ .test.ts)
   lib/music.ts               event background music: type, mergeMusic, default track (+ .test.ts)
   lib/screens.ts             which screens an event shows, order, menu names: SCREEN_TYPES, SCREEN_NAMES, mergeScreens (+ .test.ts)
@@ -149,7 +155,7 @@ src/
   lib/contentMerge.ts        content merge (mergeContent, mergeGlobalSettings, CONTENT_DOC_IDS, types); pure, no JSON, defaults are an argument
   lib/builderHistory.ts      visual builder undo / redo (+ .test.ts)
   lib/builderMessages.ts     builder <-> preview postMessage types, same-origin readers
-  lib/siteContentServer.ts   getEventContent() (event page), getEventDraftDocs() (preview), getSiteContent() (404) via admin SDK (server only)
+  lib/siteContentServer.ts   getEventContent() (event page), getEventDraftDocs() (preview), getSiteGlobal() (invite message) via admin SDK (server only)
   lib/weddingContent.ts      the JSON defaults (DEFAULT_CONTENT, DEFAULT_SITE_TEXT, CONTENT_DEFAULTS) + merges bound to them; server only (client code gets CONTENT_DEFAULTS as props)
   lib/genericContent.ts      hosts / People groups / venues / guidelines: types, readers, old-shape adapters (+ .test.ts)
   lib/siteUrl.ts             getSiteUrl(), getEventUrl() for links that leave the site (server only)

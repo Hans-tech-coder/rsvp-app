@@ -10,7 +10,6 @@ import { useSiteText } from '@/contexts/SiteTextContext';
 import { PopInNumber } from '@/components/ui/PopInNumber';
 import { TextsReveal } from '@/components/ui/TextsReveal';
 import { MotionHint } from '@/components/ui/MotionHint';
-import { DEPTH_MAPS } from '@/lib/welcomeDepthMaps';
 import { hostNames, joinNames } from '@/lib/genericContent';
 import { useFieldMarker } from '@/contexts/EditMarkersContext';
 
@@ -31,7 +30,7 @@ export function WelcomeScreen({ onContinue }: WelcomeScreenProps) {
   const reduceMotion = useReducedMotion();
   const [sceneFailed, setSceneFailed] = useState(false);
   const handleSceneFail = useCallback(() => setSceneFailed(true), []);
-  const depthMap = DEPTH_MAPS[content.welcomeScreen.backgroundImage];
+  const depthMap = content.welcomeDepthMap;
   const use3d = !reduceMotion && !!depthMap && !sceneFailed;
 
   useEffect(() => {

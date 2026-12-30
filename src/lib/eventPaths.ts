@@ -25,8 +25,8 @@ export function isValidEventId(eventId: unknown): eventId is string {
 }
 
 /**
- * The event `/` redirects to (and whose look the 404 page uses), and the one
- * the admin opens first. The event ID is also its URL: `site.com/<eventId>`.
+ * The main event: the one the admin opens first, which cannot be renamed,
+ * archived or deleted. The home page (`/`) does not use it. The event ID is also its URL: `site.com/<eventId>`.
  * Override with NEXT_PUBLIC_DEFAULT_EVENT_ID (read at build time).
  */
 export const DEFAULT_EVENT_ID = isValidEventId(process.env.NEXT_PUBLIC_DEFAULT_EVENT_ID)
@@ -34,7 +34,7 @@ export const DEFAULT_EVENT_ID = isValidEventId(process.env.NEXT_PUBLIC_DEFAULT_E
   : 'hans-and-czay';
 
 /** Top-level routes and folders: an event with one of these IDs would be shadowed by them. */
-const RESERVED_EVENT_IDS = ['admin', 'api', 'images', 'templates'];
+const RESERVED_EVENT_IDS = ['admin', 'api', 'images', 'landing', 'templates'];
 
 /** A valid ID that no route or `public/` folder uses: allowed for a new event. */
 export function isFreeEventId(eventId: unknown): eventId is string {

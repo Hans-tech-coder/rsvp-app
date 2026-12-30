@@ -33,7 +33,7 @@ Launch a read-only **reviewer subagent** before staging/committing:
 **Brief for the reviewer subagent:**
 1. Inspect `git status --short`, `git diff`, `git diff --cached`, and any new untracked files.
 2. Scan changed code using `caveman-review` format (`<file>:L<line>: <severity> <problem>. <fix>.`) for any `🔴 bug` or `🟡 risk` (security, auth bypass, data loss, broken server/client boundary).
-3. Check file hygiene: flag any `.env*` (other than `.env.local.example`), keys/tokens/credentials, `docs/plans/**`, `.taste-skill/**`, scratch/debug files, or clearly accidental edits.
+3. Check file hygiene: flag any `.env*` (other than `.env.local.example`), keys/tokens/credentials, `docs/plans/**`, `.taste-skill/**`, `.taste/**`, scratch/debug files, or clearly accidental edits.
 4. Check guide sync against `PROJECT_GUIDE.md` → *"Keeping this guide updated"*: if a file, screen, editable field, Firestore path/shape, admin page, server action, route, auth rule, or shared convention changed, verify the matching `docs/*.md` file is updated.
 5. Return:
    - `VERDICT: PASS` or `VERDICT: BLOCK`
@@ -46,14 +46,14 @@ Launch a read-only **reviewer subagent** before staging/committing:
 
 1. If working-tree changes exist, stage only the intended files explicitly (`git add <paths>` or `git add -u` plus intended new files).
    - **Never** use `git add -f`.
-   - **Never** stage `.env*` (except `.env.local.example`), `docs/plans/**`, or `.taste-skill/**`.
+   - **Never** stage `.env*` (except `.env.local.example`), `docs/plans/**`, `.taste-skill/**`, or `.taste/**`.
    - Confirm staged files with `git diff --cached --name-status`.
 2. Run:
    ```bash
    npm run check:push
    ```
    This runs `scripts/guardrail-push.mjs`:
-   - Blocked-file check (`.env*`, keys/certs, service-account JSONs, `docs/plans/**`, `.taste-skill/**`)
+   - Blocked-file check (`.env*`, keys/certs, service-account JSONs, `docs/plans/**`, `.taste-skill/**`, `.taste/**`)
    - Diff secret scan (private keys, Vercel Blob tokens, GitHub tokens, hardcoded server secrets)
    - ESLint on changed/added code lines (blocks any new lint error without failing on untouched pre-2026-09 legacy lines)
    - `npm test`

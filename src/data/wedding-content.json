@@ -965,16 +965,6 @@
     "footer": {
       "credit": "Designed with modern elegance & love."
     },
-    "notFound": {
-      "pageTitle": "Page not found | {couple}",
-      "heading": "Lost on the way to the aisle?",
-      "description": "This page doesn't exist or has moved. The celebration is just this way.",
-      "button": "Back to the celebration",
-      "resumeNote": "You'll pick up right where you left off.",
-      "daysLeftOne": "{days} day until {couple} say “I do” in {venue}",
-      "daysLeftMany": "{days} days until {couple} say “I do” in {venue}",
-      "after": "Thank you for celebrating {couple} with us"
-    },
     "seo": {
       "title": "{couple} | A Celebration of Love",
       "description": "We joyfully request the honor of your presence as we celebrate the beginning of our forever. Join us on {date}."

@@ -311,7 +311,7 @@ export function GlobalSettingsEditor({ eventId }: { eventId: string }) {
             placeholder="e.g. Maria & Jose"
             className="w-full px-4 py-2 bg-white dark:bg-zinc-950 border border-gray-300 dark:border-zinc-700 rounded-lg outline-none focus:border-gray-400 dark:focus:border-zinc-500 transition-all"
           />
-          <p className="text-xs text-gray-500 dark:text-zinc-500">Used where the site names the event in a sentence: the link preview and browser tab, the 404 page and the RSVP confirmation email. In Site Text it is <code>{'{couple}'}</code>.</p>
+          <p className="text-xs text-gray-500 dark:text-zinc-500">Used where the site names the event in a sentence: the link preview and browser tab, and the RSVP confirmation email. In Site Text it is <code>{'{couple}'}</code>.</p>
         </div>
       </div>
 

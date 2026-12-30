@@ -212,21 +212,6 @@ export const SITE_TEXT_GROUPS: SiteTextGroup[] = [
     fields: [{ path: 'footer.credit', label: 'Small last line' }],
   },
   {
-    id: 'notFound',
-    title: 'Page not found (404)',
-    description: 'Shown when someone opens a link that does not exist.',
-    fields: [
-      { path: 'notFound.pageTitle', label: 'Browser tab title', hint: '{couple} = couple names from Global Settings.' },
-      { path: 'notFound.heading', label: 'Heading' },
-      { path: 'notFound.description', label: 'Description', multiline: true },
-      { path: 'notFound.button', label: 'Button', max: TEXT_LIMITS.button },
-      { path: 'notFound.resumeNote', label: 'Line under the button' },
-      { path: 'notFound.daysLeftOne', label: 'Countdown line, 1 day left', hint: '{days}, {couple}, {venue}.' },
-      { path: 'notFound.daysLeftMany', label: 'Countdown line, several days left', hint: '{days}, {couple}, {venue}.' },
-      { path: 'notFound.after', label: 'Line after the wedding day', hint: '{couple}, {venue}.' },
-    ],
-  },
-  {
     id: 'seo',
     title: 'Link preview and browser tab',
     description: 'What Google, Facebook and Messenger show when the link is shared. Shared-link previews may take a while to refresh on those sites.',

@@ -4,9 +4,25 @@ Which files implement which feature. Find the feature, open only the files
 listed. Paths are relative to the repo root. Update this file whenever a file is
 added, moved, or deleted.
 
+## Landing page (`/`)
+
+Public, static, reads no Firestore. It shows only the made-up couple of `/demo`
+and must never link to, name or load anything of a real event (see "Landing
+page" in `docs/guest-site.md`).
+
+| Feature | Files |
+| --- | --- |
+| Route, title, description, link preview (`public/landing/link-preview.jpg`) | `src/app/page.tsx` |
+| All sections and their copy (hero, RSVP steps, sample wedding, guest pages, gifts, design, organizer table, questions, closing, footer) | `src/components/landing/LandingPage.tsx`, styles `landing.css` (`lp-*`), tokens `:root:has(.landing)` / `.landing-dark` in `src/app/globals.css` |
+| Fixed menu pill, menu panel below 1100 px, current section | `LandingNav.tsx` |
+| Row of demo screenshots, centered on Welcome | `DemoStrip.tsx` |
+| Palette picker (radio buttons; colors from `THEME_PRESETS`); the choice opens `/demo` in that palette, in that browser only | `PalettePicker.tsx`, `src/lib/demoPalette.ts` (+ `.test.ts`), `src/components/DemoPalette.tsx` (mounted by `EventSite` for `demo` only) |
+| Scroll reveals (play once), focus on the heading after an in-page link | `reveals.ts`, `LandingBehavior.tsx` |
+| Images: hero photo, demo screenshots, sample photos | `public/landing/` |
+
 ## Guest site (`/<eventId>`)
 
-`/` redirects to the default event (`src/app/page.tsx`). Each event's guest
+Each event's guest
 site is one cached server page, `src/app/[event]/page.tsx`, around one client
 component. Step numbers are the default order (no `content/screens` doc);
 admins reorder, hide and rename screens in the Screens & Menu tab, so an
@@ -35,20 +51,19 @@ All editors are in `src/app/admin/content/`. Their defaults come from `useConten
 | --- | --- |
 | Per-event route: 404 for an unknown event, title/description/link preview (`generateMetadata`), ISR cache (`revalidate`, empty `generateStaticParams`); renders `EventSite` (mounts `SiteTextProvider`, `ThemeStyle`, `WeddingContentProvider`, `GuestSite`, `AudioPlayer`) | `src/app/[event]/page.tsx`, `src/app/[event]/EventSite.tsx` |
 | Admin draft preview: `/<eventId>?preview=<token>` rewritten (`next.config.ts` `beforeFiles`) to a per-request, `noindex`, admins-only page that reads the raw docs with drafts applied (`getEventDraftDocs`) and builds the site in the browser (`PreviewSite` → `buildEventSite` → `EventSite`; the JSON defaults come from the page as a prop), with a "Draft preview" badge; non-admins are redirected to the live page. Inside the visual builder it also takes live edits and does hover / click-to-select (postMessage, `src/lib/builderMessages.ts`) | `src/app/[event]/preview/page.tsx`, `src/app/[event]/preview/PreviewSite.tsx`, `next.config.ts`, `src/lib/siteContentServer.ts`, `src/lib/eventSite.ts` |
-| `/` → default event redirect | `src/app/page.tsx` |
 | Step state, back/menu buttons, screen transitions, RSVP lock, localStorage (keys `event:<eventId>:…`, `event:<eventId>:preview:…` in the admin preview); `renderScreen(type)` maps a screen type to its component; preview only (`PreviewControl`): `data-section` on the shown screen, `onGoto` to show a section, stays on the shown screen when the builder reorders; `data-field` markers on texts through `useFieldMarker()` (Welcome texts and the section headers; list in `docs/content-system.md` → How an editor works, step 11) | `src/app/[event]/GuestSite.tsx`, `src/contexts/EditMarkersContext.tsx` |
 | Screens: which screens are shown, their order and menu names per event (`content/screens`; `SCREEN_TYPES`, `mergeScreens`, `visibleScreens`, `screenLabel`, Welcome pinned, RSVP locked by type); passed as `<GuestSite screens>` | `src/lib/screens.ts` (tested by `screens.test.ts`), read in `src/lib/siteContentServer.ts`; editor `src/app/admin/content/ScreensEditor.tsx` (tab "Screens & Menu") around the reusable list `src/app/admin/components/ScreenList.tsx` (drag / arrows, show-hide switch, rename; also the visual builder's section list through `selected` / `onSelect`); admin names of the screens `SCREEN_NAMES` in `screens.ts` |
 | Content loading: read on the server (`getEventContent`, admin SDK), merged over the JSON defaults (`buildEventSite(docs, CONTENT_DEFAULTS)` in `src/lib/eventSite.ts`: `mergeContent`, `mergeGlobalSettings`, `CONTENT_DOC_IDS`, site text, theme, music, screens), handed to the browser with the event ID | `src/lib/siteContentServer.ts` (server only), `src/lib/eventSite.ts` (pure, also run by the preview), `src/lib/contentMerge.ts` (the merge, no JSON), `src/lib/weddingContent.ts` (the JSON defaults, server only), `src/contexts/WeddingContentContext.tsx` (`useWeddingContent`), `src/data/wedding-content.json` |
-| Site text: every small guest-visible wording (buttons, labels, hints, errors, default menu names, loader, 404, link preview). Read on the server, given to all guest components by `src/app/[event]/page.tsx` (404: fetched from `/api/not-found`); `useSiteText()` in a component | `src/lib/siteContentServer.ts` (`getEventContent` / `getSiteContent`, server only), `src/contexts/SiteTextContext.tsx` (`SiteTextProvider`, `useSiteText`), `src/lib/siteText.ts` (`SiteText` type, `mergeSiteText`, `fillText`, `fillNodes`; tested by `src/lib/siteText.test.ts`), defaults `DEFAULT_SITE_TEXT` in `src/lib/weddingContent.ts`, JSON key `siteText`; editor `src/app/admin/content/SiteTextEditor.tsx` + field labels `siteTextFields.ts` |
+| Site text: every small guest-visible wording (buttons, labels, hints, errors, default menu names, loader, link preview). Read on the server, given to all guest components by `src/app/[event]/page.tsx`; `useSiteText()` in a component | `src/lib/siteContentServer.ts` (`getEventContent`, server only), `src/contexts/SiteTextContext.tsx` (`SiteTextProvider`, `useSiteText`), `src/lib/siteText.ts` (`SiteText` type, `mergeSiteText`, `fillText`, `fillNodes`; tested by `src/lib/siteText.test.ts`), defaults `DEFAULT_SITE_TEXT` in `src/lib/weddingContent.ts`, JSON key `siteText`; editor `src/app/admin/content/SiteTextEditor.tsx` + field labels `siteTextFields.ts` |
 | Step menu overlay (labels per step come from `GuestSite.tsx`) | `src/components/layout/CanvasMenu.tsx` |
 | Footer at the bottom of scrolling screens (monogram from `global.hosts` initials, tagline `global.footerTagline`, date `global.targetDate` as DD.MM.YYYY; all edited in `GlobalSettingsEditor.tsx`) | `src/components/layout/EmbeddedFooter.tsx` |
 | Background music + floating toggle, volume slider, "music is playing" hint (track, on/off and start volume per event from `content/music`) | `src/components/AudioPlayer.tsx`, `.t-vol-*` in `src/app/globals.css`, `public/bg-music.mp3` (default track); `src/lib/music.ts` (type, `mergeMusic`, tested by `music.test.ts`); editor `src/app/admin/content/MusicEditor.tsx` (tab "Music"), upload `src/lib/blob/uploadAudio.ts` |
 | Theme script, `metadataBase` (site URL) and the admin pages' title; mounts the fonts | `src/app/layout.tsx` |
 | Font pairings: every font loaded by next/font (`src/app/fonts.ts`), pairings and role variables `font-heading`/`-elegant`/`-body` (`src/lib/fonts.ts`, tested by `fonts.test.ts`); chosen per event as `theme.fontPairing` in the Colors & Fonts tab | `src/app/fonts.ts`, `src/lib/fonts.ts`, `src/app/admin/content/ThemeEditor.tsx` |
 | Site URL for links that leave the site (link preview base, invite message, RSVP email): `getSiteUrl`, `getEventUrl` | `src/lib/siteUrl.ts` (server only) |
-| 404 page for any unknown URL or event (default event's look: couple's photo inside the "404", days-to-wedding line, "Back to the celebration" → `/`; the default event's global settings, site text, theme, music and the JSON's Welcome photo fetched in the browser from `/api/not-found` by `NotFoundPage` when it shows (the root not-found UI is sent with every page, so it carries no data; one retry, then a generic `FALLBACK_TEXT` page in the default theme); own `SiteTextProvider` + `ThemeStyle` + `AudioPlayer`; wording from site text `notFound`; same burgundy backdrop and button style as the inner screens; embossed logo `.t-emboss` in `globals.css`; also mounts `FallingPetals` and `WeddingCursor`) | `src/app/not-found.tsx` (metadata) → `src/components/screens/NotFoundScreen.tsx` (`NotFoundPage`, `NotFoundScreen`); data `src/app/api/not-found/route.ts` |
+| 404 page for any unknown URL or event: static, names no event ("404" filled with `public/landing/link-preview.jpg`, "Page not found", "Back to the home page" → `/`), default theme, `FallingPetals`, `WeddingCursor` | `src/app/not-found.tsx` (metadata) → `src/components/screens/NotFoundScreen.tsx` |
 | Colors, fonts, motion tokens, reveal CSS | `src/app/globals.css` |
-| Theme: each event's colors (semantic tokens `ink`, `surface`, `primary`, `accent`… and the font roles, overridden per event as a server-rendered `:root` style; presets, shade derivation, WCAG contrast) | `src/lib/theme.ts` (tested by `src/lib/theme.test.ts`), `src/components/ThemeStyle.tsx` (mounted by `src/app/[event]/page.tsx` and the 404's `NotFoundPage`), read in `src/lib/siteContentServer.ts`; editor `src/app/admin/content/ThemeEditor.tsx` (tab "Colors & Fonts"), doc `content/theme` |
+| Theme: each event's colors (semantic tokens `ink`, `surface`, `primary`, `accent`… and the font roles, overridden per event as a server-rendered `:root` style; presets, shade derivation, WCAG contrast) | `src/lib/theme.ts` (tested by `src/lib/theme.test.ts`), `src/components/ThemeStyle.tsx` (mounted by `src/app/[event]/EventSite.tsx`), read in `src/lib/siteContentServer.ts`; editor `src/app/admin/content/ThemeEditor.tsx` (tab "Colors & Fonts"), doc `content/theme` |
 | Staggered text reveal on scroll | `src/components/ui/TextsReveal.tsx` |
 | Scroll motion: scroll-container context, `ScrollReveal`/`ScrollRevealItem` (reveal once), `Parallax` (image drift), `SCROLL_MOTION` constants | `src/components/ui/ScrollMotion.tsx` |
 | Image fade/blur reveal | `src/components/ui/RevealImage.tsx` |
@@ -57,7 +72,7 @@ All editors are in `src/app/admin/content/`. Their defaults come from `useConten
 | Countdown digits pop-in | `src/components/ui/PopInNumber.tsx` |
 | Auto-scrolling draggable strip (pauses on hover and keyboard focus; hidden loop copy) | `src/components/ui/DraggableSlider.tsx` |
 | Ink reveal canvas background | `src/components/ui/InkRevealCanvas.tsx` |
-| Welcome 3D background: depth-parallax photo + depth-aware fireflies that light the couple (WebGL); map and couple area paired to the photo in `DEPTH_MAPS` in `src/lib/welcomeDepthMaps.ts` (`hasDepthMap()` also drives the 3D warning in `WelcomeScreenEditor.tsx`), asset `public/images/welcome-depth.webp` | `src/components/effects/DepthParallaxScene.tsx` |
+| Welcome 3D background: depth-parallax photo + depth-aware fireflies that light the couple (WebGL); map and couple area paired to the photo in `DEPTH_MAPS` in `src/lib/welcomeDepthMaps.ts` (`buildEventSite` hands the matching one to the event as `content.welcomeDepthMap`, so public JavaScript names no photo; `hasDepthMap()` also drives the 3D warning in `WelcomeScreenEditor.tsx`), asset `public/images/welcome-depth.webp` | `src/components/effects/DepthParallaxScene.tsx` |
 | Welcome motion onboarding hint ("Move your mouse" / "Tilt your phone", iOS tap-to-enable), every page load, repeats up to 3 times until tried | `src/components/ui/MotionHint.tsx` (icon keyframes `t-hint-*` in `globals.css`) |
 | Firefly glow particles (welcome fallback, drawn above the dark gradient) | `src/components/effects/TwinkleSparks.tsx` |
 | Slow falling rose petals, burgundy/red/white, CSS only (404 page) | `src/components/effects/FallingPetals.tsx` + `.t-petal*` in `globals.css` |
@@ -82,7 +97,7 @@ All editors are in `src/app/admin/content/`. Their defaults come from `useConten
 | `generateInviteCodes`, `deleteInviteCode`, `regenerateInviteCode`, `toggleInviteCopiedStatus`, `getInviteMessageTemplate`, `updateInviteMessageTemplate` | `admin.ts` | `admin/invites/*`, `admin/guests/GuestListClient.tsx` (delete) |
 | `addRegistryGift`, `updateRegistryGift`, `deleteRegistryGift`, `resetRegistryGift` | `admin.ts` | `admin/gifts/GiftsClient.tsx` |
 | `deleteGiftSelection` | `admin.ts` | `admin/registry/RegistrySelectionsClient.tsx` |
-| `loadDraft`, `saveDraft` (conflict check on the draft's `updatedAt`), `publishDraft` (draft → live, version list, rebuilds the event's cached page; the default event also the 404), `discardDraft`, `getVersion`; doc shapes and pure helpers in `src/lib/contentDrafts.ts` (tested by `contentDrafts.test.ts`) | `content.ts` | every content editor, through `admin/content/contentDraft.tsx` (`useContentDraft`) and `EditorSaveBar.tsx` |
+| `loadDraft`, `saveDraft` (conflict check on the draft's `updatedAt`), `publishDraft` (draft → live, version list, rebuilds the event's cached page), `discardDraft`, `getVersion`; doc shapes and pure helpers in `src/lib/contentDrafts.ts` (tested by `contentDrafts.test.ts`) | `content.ts` | every content editor, through `admin/content/contentDraft.tsx` (`useContentDraft`) and `EditorSaveBar.tsx` |
 | `createEvent` (from a template: the wizard's answers, `src/lib/templates`), `duplicateEvent`, `renameEvent` (change link), `setEventArchived`, `deleteEvent` (owners); copies, account moves and `canCreateEvents` in `src/lib/platformEvents.ts` | `events.ts` | `admin/new/NewEventWizard.tsx` (create), `admin/EventsClient.tsx` (the rest) |
 | `addMember`, `changeMemberRole`, `removeMember`, `cancelInvite`, `setClientDesign` (organizers and owners) | `team.ts` | `admin/team/TeamClient.tsx` |
 | `holdEditLock`, `releaseEditLock` (the visual builder's one-tab lock) | `editLock.ts` | `admin/builder/useEditLock.ts` |
@@ -96,7 +111,7 @@ server actions and then `router.refresh()`.
 | Route | Server page | Client component | Data |
 | --- | --- | --- | --- |
 | `/admin/login` | `src/app/admin/login/page.tsx` (client) | – | Google popup sign-in → session cookie (allowlist claim in `auth.ts`) |
-| `/admin` (All Events, F11): every event the account may open with its date, RSVP counts and badges (open now, home page, live / archived); New event, Open, View site, Duplicate, Change link, Archive / Restore, Delete (owners) | `src/app/admin/page.tsx` | `EventsClient.tsx` | `events`, each event's `content/globalSettings` and `guests` (count queries) via `src/lib/platformEvents.ts` (`listEventSummaries`) |
+| `/admin` (All Events, F11): every event the account may open with its date, RSVP counts and badges (open now, main event, live / archived); New event, Open, View site, Duplicate, Change link, Archive / Restore, Delete (owners) | `src/app/admin/page.tsx` | `EventsClient.tsx` | `events`, each event's `content/globalSettings` and `guests` (count queries) via `src/lib/platformEvents.ts` (`listEventSummaries`) |
 | `/admin/new` (New Event wizard, F12): names, event name, link, date, time, venue → palette with a live cover preview → Create, then the builder | `src/app/admin/new/page.tsx` (owners and organizers, `canCreateEvents`) | `NewEventWizard.tsx` | `createEvent`; the wedding template in `src/lib/templates` (catalog: `catalog.ts`, content: `wedding.ts`, builders `shared.ts`, fill-in `index.ts`), photos and logo `public/templates/` |
 | `/admin/open/<eventId>`: makes an event the current one (`adminEvent` cookie), then its dashboard (`?to=builder`: the visual builder) | `src/app/admin/open/[event]/route.ts` (route handler) | – | `canOpenEvent` in `src/lib/requireAdmin.ts` |
 | `/admin/dashboard` | `src/app/admin/dashboard/page.tsx` | – (stat cards inline) | count queries on event `guests` (`countRsvps`, `src/lib/platformEvents.ts`) and `registryGifts` |
@@ -131,7 +146,7 @@ server actions and then `router.refresh()`.
 | RSVP confirmation email to the guest (sender name / reply-to from `settings/email`; none for the demo event) | `src/lib/email/sendRsvpConfirmation.ts`, called via `after()` in `submitRsvp` |
 | Sending email (Gmail SMTP today; the one place to add a transactional provider) | `src/lib/email/sender.ts` (`sendEmail`, `senderAddress`) |
 | Event email settings: shape, reading, form check | `src/lib/email/emailSettings.ts`, tested by `emailSettings.test.ts` |
-| Firestore paths: every collection and doc path, event-scoped (`paths`, `DEFAULT_EVENT_ID` (env `NEXT_PUBLIC_DEFAULT_EVENT_ID`), `isValidEventId`, `isFreeEventId` (not a route), `toEventId` (name → link)) | `src/lib/eventPaths.ts`, tested by `src/lib/eventPaths.test.ts` |
+| Firestore paths: every collection and doc path, event-scoped (`paths`, `DEFAULT_EVENT_ID` (env `NEXT_PUBLIC_DEFAULT_EVENT_ID`), `isValidEventId`, `isFreeEventId` (not a route or `public/` folder), `toEventId` (name → link)) | `src/lib/eventPaths.ts`, tested by `src/lib/eventPaths.test.ts` |
 | Copy root collections into an event (dry run / `--write` / `--overwrite` / `--verify`) | `scripts/migrate-to-events.js` |
 | Add the generic content fields to old-shape content docs (dry run / `--write` / `--verify` / `--dump`) | `scripts/migrate-content-f5.js` |
 | Firebase client init | `src/lib/firebase/client.ts` |
@@ -150,13 +165,15 @@ Read these by range (`grep -n` then read around the line), never whole.
 
 | Lines | File |
 | --- | --- |
-| 978 | `src/data/wedding-content.json` |
+| 972 | `src/data/wedding-content.json` |
 | 621 | `src/app/admin/content/DressCodeEditor.tsx` |
 | 576 | `src/app/admin/content/EntourageEditor.tsx` |
 | 543 | `src/components/screens/RsvpScreen.tsx` |
 | 540 | `src/app/admin/content/RegistryEditor.tsx` |
+| 510 | `src/app/globals.css` |
 | 488 | `src/app/admin/content/OurStoryEditor.tsx` |
 | 471 | `src/components/ui/circular-image-gallery.tsx` |
 | 445 | `src/app/admin/content/EventDetailsEditor.tsx` |
 | 428 | `src/app/admin/content/GalleryEditor.tsx` |
-| 427 | `src/app/[event]/GuestSite.tsx` |
+| 431 | `src/components/landing/landing.css` |
+| 443 | `src/app/[event]/GuestSite.tsx` |

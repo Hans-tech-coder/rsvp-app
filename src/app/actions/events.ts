@@ -18,7 +18,7 @@ import { buildTemplateDocs, checkNewEventDetails } from '@/lib/templates';
 //   change link     organizers of the event (moves everything to the new ID; the old URL stops working)
 //   archive/restore organizers of the event (an archived event's guest page is a 404)
 //   delete          owners only
-// The default event (`/` redirects to it) cannot be renamed, archived or deleted.
+// The default event cannot be renamed, archived or deleted: its invitations are out.
 
 type Fail = { success: false; error: string };
 
@@ -168,7 +168,7 @@ export async function duplicateEvent(sourceId: string, rawName: string, rawId: s
 export async function renameEvent(eventId: string, rawNewId: string): Promise<{ success: true; eventId: string } | Fail> {
   try {
     const me = await requireEventRole(eventId, 'organizer');
-    if (eventId === DEFAULT_EVENT_ID) return { success: false, error: 'The main event’s link cannot change: the site’s home page opens it.' };
+    if (eventId === DEFAULT_EVENT_ID) return { success: false, error: 'The main event’s link cannot change: guests already have it on their invitations.' };
     const newId = checkNewId(rawNewId);
     if (typeof newId !== 'string') return newId;
     if (newId === eventId) return { success: false, error: 'That is already the link.' };
@@ -212,7 +212,7 @@ export async function renameEvent(eventId: string, rawNewId: string): Promise<{ 
 export async function setEventArchived(eventId: string, archived: boolean): Promise<{ success: true } | Fail> {
   try {
     const me = await requireEventRole(eventId, 'organizer');
-    if (archived && eventId === DEFAULT_EVENT_ID) return { success: false, error: 'The main event cannot be archived: the site’s home page opens it.' };
+    if (archived && eventId === DEFAULT_EVENT_ID) return { success: false, error: 'The main event cannot be archived: guests still open its link.' };
     await getAdminDb().doc(paths.event(eventId)).update({ status: archived ? 'archived' : 'active' });
     refreshGuestPage(eventId);
     await logActivity(eventId, me, archived ? 'Archived the event' : 'Restored the event');
@@ -230,7 +230,7 @@ export async function setEventArchived(eventId: string, archived: boolean): Prom
 export async function deleteEvent(eventId: string, confirmId: string): Promise<{ success: true } | Fail> {
   try {
     await requireEventRole(eventId, 'owner');
-    if (eventId === DEFAULT_EVENT_ID) return { success: false, error: 'The main event cannot be deleted: the site’s home page opens it.' };
+    if (eventId === DEFAULT_EVENT_ID) return { success: false, error: 'The main event cannot be deleted: guests still open its link.' };
     if (String(confirmId ?? '').trim() !== eventId) return { success: false, error: 'Type the event’s link exactly to delete it.' };
 
     const db = getAdminDb();

@@ -16,20 +16,22 @@ when you find or fix one of these.
   `src/lib/contentMerge.ts` (no JSON; defaults are an argument),
   `src/lib/weddingContent.ts` (imports the JSON) is server only, and the
   editors and `PreviewSite` get `CONTENT_DEFAULTS` from the server in the
-  page's payload, for a signed-in admin only. If `/api/not-found` fails twice
-  the 404 shows a generic page (no JSON chunk any more), and the editor
+  page's payload, for a signed-in admin only. The 404 is static, and the editor
   placeholders use neutral examples (`Maria & Jose`, `Tagaytay, Cavite`, a
   parking FAQ). Check with `docs/content-system.md` → "Browser JavaScript
   must not import the JSON". The admin chunks still hold generic wedding
   wording from the editors' own `|| "…"` fallbacks and entourage group
   titles (`Principal Sponsors`), nothing naming a couple.
+- Public landing page at `/` (Dec 2026): presents the product with the demo
+  couple only; `/` no longer redirects to `/hans-and-czay`, which opens by
+  direct link. The 404 page is neutral too.
 - Public demo at `/demo` (Dec 2026): a separate event with a made-up couple,
   on the same code and design as every event. The code screen has `TRYME2`
   filled in; demo codes never run out, and an RSVP there is neither saved nor
   emailed (`demo: true` on the event doc). Gift claims are saved and need no code.
   `node scripts/seed-demo-event.mjs --write` resets it; move its date (`START`
   and the texts that name it) before 2027-12-18. The Welcome 3D effect is off
-  there (no depth map for its photo).
+  there (no depth map for its photo). "Exit demo" at the bottom left leads to `/`.
 - Invite-code RSVP with one-time codes (transaction-safe).
 - Curated registry with claim limits (transaction-safe) and bank-transfer info.
 - Admin: dashboard counts, invite generation + message template, RSVP list with
@@ -55,6 +57,8 @@ when you find or fix one of these.
 
 | Issue | Where | Notes |
 | --- | --- | --- |
+| The production address contains the first couple's names | Vercel domain; `getSiteUrl()` | Visible in the browser and in the landing page's link-preview URLs. Needs a neutral domain, then `NEXT_PUBLIC_SITE_URL` |
+| Landing page, 404 and admin show the default Next.js tab icon | `src/app/favicon.ico` | Event pages use their own logo. Needs a brand icon |
 | Welcome 3D scene fetches the photo twice | `DepthParallaxScene.tsx` loads the raw Blob URL; the loader preloads the `next/image` srcset URL | ~220 KB extra on first visit. Feed the scene the same optimized URL to share the cache |
 | Unused Blob files are deleted only once the cron runs | `src/app/api/cron/blob-cleanup/route.ts`, `vercel.json` | Needs `CRON_SECRET` in Vercel (not set on 2026-10-16); until then only an owner's Delete on the Settings page removes them. The first dry run (2026-10-16, read only) found 4 unused files (old `images/our-story-*`, 0.4 MB) of 61; nothing was deleted |
 | Legacy Firebase Storage URLs return 402 | Firestore `events/hans-and-czay/content/*` (and the old root `websiteContent/*` copy), `wedding-content.json` |Google billing account closed; replace by re-uploading in the admin, then `npm run sync-content`. See `docs/data-model.md` |
@@ -70,7 +74,7 @@ when you find or fix one of these.
 | Music upload and save not tried signed in (F7) | `MusicEditor.tsx`, `/api/upload` (`music/` branch) | Checked: the editor loads and reads, on/off and volume, the default track plays on the guest site. Not checked: a real upload to Blob, a saved custom track or "off" on the guest site |
 | Music volume on iOS goes through Web Audio after the first slider touch | `AudioPlayer.tsx` (`ensureGain`) | Only checked in a desktop browser. On iOS < 17 the ringer switch may silence the music once that happens; the AudioContext is resumed on each `play` |
 | A few guest-visible words are still in code | country names in `phoneCountries.ts`; dates formatted with `en-US` (`EntranceScreen`, metadata `{date}`); image `alt` and `aria-*` labels; "Visit Our Website" in the RSVP email | |
-| A content change made outside the admin shows within the hour | `src/app/[event]/page.tsx` (`revalidate = 3600`), `publishDraft` in `src/app/actions/content.ts` | Event pages are cached; an admin Publish rebuilds them at once. A Firestore console or script edit waits for the hourly rebuild (the 404 page: the next default-event save or deploy). Facebook and Messenger cache link previews on their side |
+| A content change made outside the admin shows within the hour | `src/app/[event]/page.tsx` (`revalidate = 3600`), `publishDraft` in `src/app/actions/content.ts` | Event pages are cached; an admin Publish rebuilds them at once. A Firestore console or script edit waits for the hourly rebuild. Facebook and Messenger cache link previews on their side |
 | Root collections still hold a copy of the event data | Firestore root `websiteContent`, `guests`, `registryGifts`, `giftSelections`, `settings` + their block in `firestore.rules` | Kept on purpose after the F3 move to `events/hans-and-czay` (rollback path). Re-sync with `scripts/migrate-to-events.js --write --overwrite` right before the F3 deploy; remove later as its own step. See `docs/data-model.md` |
 | F3 admin side checked by query, not by a signed-in session | `src/app/admin/**` | The admin pages' exact queries and the deployed rules were run against `events/hans-and-czay`; no real admin Save, invite generation or gift edit was done after the move |
 | A venue's `calendarStart` repeats its time |`EventDetailsEditor.tsx` (venue card: "Time" and "Calendar Start") | Changing the Time does not move the Add to Calendar time; edit both |
@@ -129,9 +133,8 @@ to the project (`BLOB_READ_WRITE_TOKEN`). The daily Blob clean-up (Vercel Cron i
 `vercel.json`) runs only when `CRON_SECRET` is set in the Vercel project
 (any long random string); Hobby runs it once a day at an approximate time. Firestore/Storage rules are deployed separately with the
 Firebase CLI. The Vercel project must have all `FIREBASE_ADMIN_*` and
-`NEXT_PUBLIC_FIREBASE_*` variables set at **build** time too: `/api/not-found`
-(the 404 page's content) reads Firestore when it is built, event pages when they are
-(re)generated, and every admin page calls the admin SDK at request time.
+`NEXT_PUBLIC_FIREBASE_*` variables set at **build** time too: event pages read
+Firestore when they are (re)generated, and every admin page calls the admin SDK at request time.
 Links that leave the site (link previews, invite message, RSVP email) use
 `getSiteUrl()` (`src/lib/siteUrl.ts`): `NEXT_PUBLIC_SITE_URL` if set, else
 Vercel's `VERCEL_PROJECT_PRODUCTION_URL`, else `http://localhost:3000`. Set

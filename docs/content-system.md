@@ -33,8 +33,8 @@ src/app/[event]/page.tsx  ->  <WeddingContentProvider content>  ->  useWeddingCo
      guideline titles), else the JSON default. See "Generic content shapes" in
      `docs/data-model.md`
    - `globalSettings` → `content.global` with `mergeGlobal()`: every text key
-     of the JSON `global`; an empty or non-text value keeps the default (the
-     same rule as the 404 page); `hosts` as above
+     of the JSON `global`; an empty or non-text value keeps the default;
+     `hosts` as above
    - special: `gallery` doc → `content.gallery` = `images[]`, `content.galleryHeader` = `header`;
      `faq` doc → `content.faq` = `items[]`, `content.faqHeader` = `header`
 3. The page hands the merged content (plain JSON) and the event ID to
@@ -52,9 +52,7 @@ src/app/[event]/page.tsx  ->  <WeddingContentProvider content>  ->  useWeddingCo
   reads.
 - Only **Publish** changes a live `content` doc (see "Drafts, preview and
   versions" below). `publishDraft` (`src/app/actions/content.ts`) then
-  revalidates: the default event the whole site (`revalidatePath('/',
-  'layout')`, because the 404 page shows it); any other event only
-  `/<eventId>`. The next visit rebuilds the page. Saving a draft changes
+  revalidates `/<eventId>`; no other page shows event content. The next visit rebuilds the page. Saving a draft changes
   nothing guests see, so it refreshes nothing.
 - The page also rebuilds itself at most hourly (`revalidate = 3600`), which is
   the bound for a change made outside the admin (Firestore console, script).
@@ -194,10 +192,9 @@ file. So:
   prop (per request, admins only).
 - Guest pages: `WeddingContentContext` and `SiteTextContext` have no default
   value (the hooks throw outside their provider), `src/lib/siteText.ts` takes
-  only the `SiteText` type from the JSON, and `NotFoundScreen.tsx` gets its
-  content from `/api/not-found`. If that fails twice it shows generic
-  wording typed in the file (`FALLBACK_TEXT`) in `DEFAULT_THEME`; it never
-  `import()`s `weddingContent.ts`, since even a lazy chunk is a public file.
+  only the `SiteText` type from the JSON, and `NotFoundScreen.tsx` and the
+  landing page show no event content at all. Nothing public `import()`s
+  `weddingContent.ts`, since even a lazy chunk is a public file.
 - Editor placeholders are neutral examples (`Maria & Jose`, `Tagaytay,
   Cavite`), never the first couple's names, place, date or FAQ text.
 
@@ -209,19 +206,17 @@ the editors' `|| "…"` header fallbacks) may still match.
 ## Site text (buttons, labels, hints, errors)
 
 Small UI wording that is not part of a screen's own content ("Continue",
-countdown labels, form hints and errors, menu names, loader, 404 page, link
+countdown labels, form hints and errors, menu names, loader, link
 preview title) lives in `siteText`, **not** in `WeddingContentContext`:
 
 ```
 src/data/wedding-content.json  siteText   (defaults)
           +
 Firestore events/{eventId}/content/siteText   (read with the admin SDK on the server)
-          │  getEventContent(eventId) (with the screen docs) / getSiteContent(eventId) (404 only)
+          │  getEventContent(eventId) (with the screen docs)
           ▼
 src/app/[event]/page.tsx -> <SiteTextProvider> -> useSiteText()   (every guest component, AudioPlayer)
                          -> generateMetadata (title, description, OG, favicon = global.logo)
-src/app/not-found.tsx    -> its <title>; NotFoundPage fetches /api/not-found (default event) in the browser
-                            -> its own <SiteTextProvider> + NotFoundScreen
 ```
 
 - Server-read so the text is right on first paint, also on the loading screen
@@ -252,7 +247,7 @@ The guest site's colors are the nine semantic tokens in `globals.css` `@theme`
 src/lib/theme.ts  DEFAULT_THEME (= preset "Burgundy & Gold" = globals.css values)
           +
 Firestore events/{eventId}/content/theme   (read with the admin SDK on the server)
-          │  getEventContent(eventId) / getSiteContent(eventId) (404) → mergeTheme()
+          │  getEventContent(eventId) → mergeTheme()
           ▼
 <ThemeStyle theme> (src/components/ThemeStyle.tsx)  →  <style id="event-theme">:root{--color-…;--font-heading:…}</style>
 ```
@@ -290,6 +285,8 @@ to `FONT_PAIRINGS`.
   classes under the edited variables, and "Reset to template default" (colors
   and fonts). Saves the whole doc (no `merge`) as the draft, like every
   editor (Publish makes it live; History restores an earlier version).
+- `/demo` only: a palette picked on the landing page overrides the colors in
+  that visitor's browser (see "Landing page" in `docs/guest-site.md`).
 - The RSVP email uses the event's theme colors too (inlined hex, see
   `docs/guest-site.md`), but always the Classic fonts.
 - Not themed: the firefly and candle-light glows (Welcome effects
@@ -299,7 +296,7 @@ to `FONT_PAIRINGS`.
 
 Each event's background music is the `content/music` doc (`src/lib/music.ts`:
 `enabled`, `url`, `fileName`, `volume`), read on the server with the other
-docs (`getEventContent` / `getSiteContent` → `mergeMusic()`) and passed to
+docs (`getEventContent` → `mergeMusic()`) and passed to
 `<AudioPlayer music>`. No doc = on, the default track (`public/bg-music.mp3`),
 50 %. Editor `MusicEditor.tsx` (tab "Music"): on/off, upload a song
 (`uploadAudio()`, straight to Blob, no re-encoding, 10 MB cap), "Use the

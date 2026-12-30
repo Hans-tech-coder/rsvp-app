@@ -5,6 +5,7 @@ import { mergeMusic, type Music } from './music';
 import { mergeScreens, type ScreenConfig } from './screens';
 import { mergeContent, type ContentDefaults, type ContentDocId, type WeddingContent } from './contentMerge';
 import type { EditableDocId } from './contentDrafts';
+import { DEPTH_MAPS } from './welcomeDepthMaps';
 
 // Everything one event's guest site shows, built from its raw content docs.
 // Pure: the server builds it for the live page (siteContentServer.ts) and the
@@ -19,8 +20,9 @@ export type EventSiteData = { content: WeddingContent; siteText: SiteText; theme
 export type SiteDocs = Partial<Record<EditableDocId, DocumentData | undefined>>;
 
 export function buildEventSite(docs: SiteDocs, defaults: ContentDefaults): EventSiteData {
+  const content = mergeContent(defaults.content, docs as Record<ContentDocId, DocumentData | undefined>);
   return {
-    content: mergeContent(defaults.content, docs as Record<ContentDocId, DocumentData | undefined>),
+    content: { ...content, welcomeDepthMap: DEPTH_MAPS[content.welcomeScreen.backgroundImage] },
     siteText: mergeSiteText(defaults.siteText, docs.siteText),
     theme: mergeTheme(docs.theme),
     music: mergeMusic(docs.music),

@@ -350,7 +350,7 @@ function EventCard({
         </div>
         <div className="flex flex-wrap gap-1.5">
           {isCurrent && <Badge tone="dark">Open now</Badge>}
-          {event.isDefault && <Badge tone="blue">Home page</Badge>}
+          {event.isDefault && <Badge tone="blue">Main event</Badge>}
           {event.archived ? <Badge tone="gray">Archived</Badge> : <Badge tone="green">Live</Badge>}
         </div>
       </div>

@@ -30,8 +30,8 @@ const BLOCKED_PATH_RULES = [
     test: (p) => p.startsWith("docs/plans/"),
   },
   {
-    label: "taste-skill scratch artifact (.taste-skill/**)",
-    test: (p) => p.startsWith(".taste-skill/"),
+    label: "taste-skill scratch artifact (.taste-skill/**, .taste/**)",
+    test: (p) => p.startsWith(".taste-skill/") || p.startsWith(".taste/"),
   },
 ];
 

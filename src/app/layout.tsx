@@ -6,8 +6,8 @@ import { getThemeScript } from "@teispace/next-themes/server";
 import { getSiteUrl } from "@/lib/siteUrl";
 import { fontVariables } from "./fonts";
 
-// Event pages and the 404 set their own title, icon and link preview
-// (src/app/[event]/page.tsx); this title is what the admin pages show.
+// The home page, event pages and the 404 set their own title and link preview
+// (src/app/page.tsx, src/app/[event]/page.tsx); this title is what the admin pages show.
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: 'Event Admin',
