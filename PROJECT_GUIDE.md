@@ -103,6 +103,7 @@ src/
     globals.css              Tailwind @theme colors + font roles (Wedding default) + motion tokens + reveal CSS
     actions/                 server actions: rsvp.ts, registry.ts, admin.ts, auth.ts, content.ts (drafts, publish, versions), team.ts (members, invites), editLock.ts (builder lock), events.ts (new, duplicate, change link, archive, delete), settings.ts (email settings, upload problems, storage clean-up)
     api/download/route.ts    image download proxy (used by DetailsScreen)
+    api/map-embed/route.ts   Google Maps share link -> embed of its place (DetailsScreen map window)
     api/not-found/route.ts   the 404 page's content (default event), fetched by the 404 in the browser
     api/upload/route.ts      Vercel Blob upload token: event members, the event's folder, under its storage cap
     api/cron/blob-cleanup/   daily Vercel Cron (vercel.json): deletes Blob files nothing uses
@@ -152,6 +153,8 @@ src/
   lib/weddingContent.ts      the JSON defaults (DEFAULT_CONTENT, DEFAULT_SITE_TEXT, CONTENT_DEFAULTS) + merges bound to them; server only (client code gets CONTENT_DEFAULTS as props)
   lib/genericContent.ts      hosts / People groups / venues / guidelines: types, readers, old-shape adapters (+ .test.ts)
   lib/siteUrl.ts             getSiteUrl(), getEventUrl() for links that leave the site (server only)
+  lib/calendarLink.ts        venue -> Google Calendar link: Philippine time, 2 hours, reminder note (+ .test.ts)
+  lib/mapEmbed.ts            venue map link -> URL the map window can frame (+ .test.ts)
   lib/downloadProxy.ts       URL allowlist + filename sanitizer for /api/download (+ .test.ts)
   lib/email/sendRsvpConfirmation.ts   guest RSVP confirmation email (server only)
   lib/email/sender.ts        sendEmail: Gmail SMTP today, the place for a transactional provider (server only)

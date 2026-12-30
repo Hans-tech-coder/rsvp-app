@@ -285,6 +285,8 @@ click throws a gold sparkle burst. The particles are drawn on one fixed canvas
   `prefers-reduced-motion`. It adds `t-cursor-on` to `<html>` to hide the
   native cursor. Phones, touch and reduced-motion guests get the normal
   cursor and no effects.
+- **Over an iframe** (venue map, story video) the ring hides: the page inside
+  gets the mouse and shows its own cursor. It returns on the next move outside.
 - **Clickable detection** is a selector list (`CLICKABLE`): links, buttons,
   `role="button"`/`link`/`tab`/`menuitem`, labels, selects, checkboxes, radios,
   ranges, and `[data-cursor="hover"]`.

@@ -502,7 +502,7 @@ function SortableVenue({
             className={`${inputClass} resize-none`}
           />
         </div>
-        {field('mapLink', 'Map Link URL (embed link for the map window)')}
+        {field('mapLink', 'Map Link URL (any Google Maps link, e.g. from Share)')}
         {field('calendarLoc', 'Calendar Link: Location')}
         {field('calendarDesc', 'Calendar Link: Description')}
         {field('calendarStart', 'Calendar Start (YYYY-MM-DDTHH:mm:ss)', { placeholder: 'e.g. 2026-12-20T15:00:00', mono: true })}

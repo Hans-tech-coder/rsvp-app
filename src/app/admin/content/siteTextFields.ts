@@ -101,6 +101,7 @@ export const SITE_TEXT_GROUPS: SiteTextGroup[] = [
       { path: 'details.address', label: 'Address label' },
       { path: 'details.viewLocation', label: 'Map button', max: TEXT_LIMITS.button },
       { path: 'details.addToCalendar', label: 'Calendar button', max: TEXT_LIMITS.button },
+      { path: 'details.calendarReminder', label: 'Calendar event: reminder note in the description', max: TEXT_LIMITS.sentence },
       { path: 'details.mapTitle', label: 'Map window title' },
       { path: 'details.saveCopy', label: 'Order of events: download button', max: TEXT_LIMITS.button },
       { path: 'details.downloading', label: 'Download button while saving', max: TEXT_LIMITS.button },

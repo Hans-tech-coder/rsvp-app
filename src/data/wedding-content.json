@@ -881,6 +881,7 @@
       "address": "Address:",
       "viewLocation": "View Location",
       "addToCalendar": "Add To Calendar",
+      "calendarReminder": "Please set a reminder 2 hours before so you don't miss it.",
       "saveCopy": "Save a Copy",
       "downloading": "Downloading...",
       "mapTitle": "Location Map"

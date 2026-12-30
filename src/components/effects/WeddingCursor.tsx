@@ -188,6 +188,10 @@ export function WeddingCursor() {
         lastY = mouseY;
       }
       const target = e.target instanceof Element ? e.target : null;
+      if (target instanceof HTMLIFrameElement) {
+        hide();
+        return;
+      }
       const overText = !!target?.closest(TEXT_FIELD);
       setVisible(!overText);
       setHover(!overText && !!target?.closest(CLICKABLE));
@@ -208,14 +212,24 @@ export function WeddingCursor() {
       burst(e.clientX, e.clientY, 22);
       wake();
     };
-    // Leaving the window (or entering an iframe) hides the ring
+    const hide = () => {
+      setVisible(false);
+      setHover(false);
+    };
+    // Leaving the window hides the ring
     const onOut = (e: PointerEvent) => {
-      if (!e.relatedTarget) setVisible(false);
+      if (!e.relatedTarget) hide();
+    };
+    // So does entering an iframe (map, video): the page inside gets the mouse
+    // and shows its own cursor. The next move outside brings the ring back.
+    const onOver = (e: PointerEvent) => {
+      if (e.target instanceof HTMLIFrameElement) hide();
     };
 
     window.addEventListener('pointermove', onMove, { passive: true });
     window.addEventListener('pointerdown', onDown, { passive: true });
     document.addEventListener('pointerout', onOut);
+    document.addEventListener('pointerover', onOver);
     window.addEventListener('resize', setSize);
 
     return () => {
@@ -223,6 +237,7 @@ export function WeddingCursor() {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerdown', onDown);
       document.removeEventListener('pointerout', onOut);
+      document.removeEventListener('pointerover', onOver);
       window.removeEventListener('resize', setSize);
       root.classList.remove('t-cursor-on');
       delete cursor.dataset.visible;

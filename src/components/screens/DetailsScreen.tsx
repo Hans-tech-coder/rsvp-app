@@ -6,6 +6,8 @@ import { EmbeddedFooter } from '@/components/layout/EmbeddedFooter';
 import { useWeddingContent } from '@/contexts/WeddingContentContext';
 import { useFieldMarker } from '@/contexts/EditMarkersContext';
 import { useSiteText } from '@/contexts/SiteTextContext';
+import { googleCalendarUrl } from '@/lib/calendarLink';
+import { mapEmbedUrl } from '@/lib/mapEmbed';
 import { RevealImage } from '@/components/ui/RevealImage';
 import { TextsReveal } from '@/components/ui/TextsReveal';
 import { ScrollContainerProvider, ScrollReveal, SCROLL_MOTION } from '@/components/ui/ScrollMotion';
@@ -23,17 +25,28 @@ export function DetailsScreen({ onContinue }: DetailsScreenProps) {
   const scrollRef = useRef<HTMLElement>(null);
   const venues = content.details.venues;
 
-  const openMap = (url: string) => {
-    setMapUrl(url);
+  const openMap = (venue: (typeof venues)[number]) => {
+    const embedUrl = mapEmbedUrl(venue);
+    if (embedUrl) {
+      setMapUrl(embedUrl);
+      return;
+    }
+    // Web links only: a javascript: link would run on this site
+    const raw = venue.mapLink.trim();
+    try {
+      if (!['https:', 'http:'].includes(new URL(raw).protocol)) return;
+    } catch {
+      return;
+    }
+    window.open(raw, '_blank', 'noopener,noreferrer');
   };
 
   const closeMap = () => {
     setMapUrl(null);
   };
 
-  const addToCalendar = (title: string, desc: string, loc: string, start: string) => {
-    const url = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(title)}&dates=${start.replace(/[-:]/g, "")}Z/${start.replace(/[-:]/g, "")}Z&details=${encodeURIComponent(desc)}&location=${encodeURIComponent(loc)}`;
-    window.open(url, '_blank');
+  const addToCalendar = (venue: (typeof venues)[number]) => {
+    window.open(googleCalendarUrl(venue, text.details.calendarReminder), '_blank', 'noopener,noreferrer');
   };
 
   const [isDownloading, setIsDownloading] = useState(false);
@@ -122,12 +135,12 @@ export function DetailsScreen({ onContinue }: DetailsScreenProps) {
             {buttons > 0 && (
             <div className={`grid grid-cols-1 ${buttons === 2 ? 'sm:grid-cols-2' : ''} gap-4 mt-6 pt-6 border-t border-accent/20`}>
               {venue.mapLink && (
-              <button onClick={() => openMap(venue.mapLink)} className="text-center py-3 bg-transparent border border-accent/40 text-accent hover:bg-accent/10 hover:border-accent hover:text-accent-light text-xs tracking-[0.15em] font-medium uppercase transition-all duration-300 rounded-sm">
+              <button onClick={() => openMap(venue)} className="text-center py-3 bg-transparent border border-accent/40 text-accent hover:bg-accent/10 hover:border-accent hover:text-accent-light text-xs tracking-[0.15em] font-medium uppercase transition-all duration-300 rounded-sm">
                 {text.details.viewLocation}
               </button>
               )}
               {venue.calendarStart && (
-              <button onClick={() => addToCalendar(venue.calendarDesc || venue.title, venue.calendarDesc, venue.calendarLoc, venue.calendarStart)} className="text-center py-3 bg-primary border border-accent/30 text-accent hover:bg-primary/80 hover:border-accent hover:text-accent-light text-xs tracking-[0.15em] font-medium uppercase transition-all duration-300 rounded-sm">
+              <button onClick={() => addToCalendar(venue)} className="text-center py-3 bg-primary border border-accent/30 text-accent hover:bg-primary/80 hover:border-accent hover:text-accent-light text-xs tracking-[0.15em] font-medium uppercase transition-all duration-300 rounded-sm">
                 {text.details.addToCalendar}
               </button>
               )}
@@ -145,12 +158,13 @@ export function DetailsScreen({ onContinue }: DetailsScreenProps) {
             <div className="w-16 h-[1px] bg-gradient-to-r from-transparent via-accent/50 to-transparent mx-auto mb-16"></div>
             
             <div className="relative w-fit max-w-full md:max-w-3xl mx-auto rounded-sm overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.5)] border border-accent/10 group mb-10">
-              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none z-10"></div>
+              <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700 ease-out pointer-events-none z-10"></div>
               <RevealImage 
                 src={content.details.orderOfEventsImage} 
                 alt="Order of Events" 
-                className="block max-w-full h-auto max-h-[85vh] transition-transform duration-1000 ease-out group-hover:scale-[1.02]" 
-                wrapperClassName="w-full h-full"
+                className="block max-w-full h-auto max-h-[85vh]" 
+                // The zoom sits on the wrapper: the image's own transition is its fade-in (.t-skel-content)
+                wrapperClassName="w-full h-full transition-transform duration-700 ease-out group-hover:scale-[1.02]"
               />
             </div>
             

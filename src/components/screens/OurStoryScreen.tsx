@@ -84,8 +84,9 @@ export function OurStoryScreen({ onContinue, onLightboxChange }: OurStoryScreenP
               <RevealImage
                 src={item.image}
                 alt={item.title}
-                className="w-full h-full object-cover object-[center_25%] transform group-hover:scale-105 transition-transform duration-700 ease-out"
-                wrapperClassName="absolute inset-0 w-full h-full"
+                className="w-full h-full object-cover object-[center_25%]"
+                // The zoom sits on the wrapper: the image's own transition is its fade-in (.t-skel-content)
+                wrapperClassName="absolute inset-0 w-full h-full transition-transform duration-700 ease-out group-hover:scale-105"
                 sizes="(min-width: 768px) 440px, calc(100vw - 112px)"
               />
             );
