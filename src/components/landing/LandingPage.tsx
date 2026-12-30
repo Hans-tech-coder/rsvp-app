@@ -2,9 +2,11 @@ import type { ReactNode } from 'react';
 import Image, { getImageProps } from 'next/image';
 import Link from 'next/link';
 import {
-  ArrowRight, CircleQuestionMark, ClipboardCheck, Download, ExternalLink, Gift, Mail, MapPin, Minus, Plus, Shirt, Users, Wallet,
+  ArrowRight, CircleQuestionMark, ClipboardCheck, Download, ExternalLink, Gift, Mail, MapPin, MessageCircle, Minus, Phone, Plus, Shirt, Users, Wallet,
 } from 'lucide-react';
+import { CONTACT, SAMPLE_CONTACT } from './contact';
 import { DemoStrip } from './DemoStrip';
+import { InquiryForm } from './InquiryForm';
 import { LandingBehavior } from './LandingBehavior';
 import { LandingNav } from './LandingNav';
 import { PalettePicker } from './PalettePicker';
@@ -70,15 +72,24 @@ const THUMBNAILS = [
 const QUESTIONS = [
   { q: 'Do guests need an account?', a: 'No. They can open the website from your link and use their invite code for the RSVP form.' },
   { q: 'Does it work on phones?', a: 'Yes. Guests can view every page and send their RSVP from a phone.' },
-  { q: 'Will the demo save my RSVP?', a: 'No. A demo RSVP is not saved or emailed. Please browse the gift list without selecting an item, because gift choices are saved.' },
+  { q: 'Will the demo save my RSVP?', a: 'No. You can try the RSVP form and choose a gift, and nothing you enter is saved or emailed.' },
   { q: 'Can guests look around without a code?', a: 'Yes. The code is only needed to open the RSVP form.' },
   { q: 'Can we change the design?', a: 'Yes. You can change the words, photos, colors, fonts, music and page order.' },
 ];
 
 const FOOTER_LINKS = [
   [['RSVP', '#rsvp'], ['Sample wedding', '#demo'], ['Guest pages', '#guest_pages'], ['Gifts', '#registry']],
-  [['Design', '#design'], ['For organizers', '#organizer'], ['Questions', '#questions'], ['View the demo', '/demo']],
+  [['Design', '#design'], ['For organizers', '#organizer'], ['Questions', '#questions'], ['Inquire', '#inquire'], ['View the demo', '/demo']],
 ];
+
+const noContact = !Object.values(CONTACT).some(Boolean);
+const contactIsSample = noContact && process.env.NODE_ENV === 'development';
+const contact = contactIsSample ? SAMPLE_CONTACT : CONTACT;
+const CONTACT_LINKS = [
+  { icon: Mail, label: 'Email', value: contact.email, href: `mailto:${contact.email}` },
+  { icon: Phone, label: 'Call or text', value: contact.phone, href: `tel:${contact.phone.replace(/[^+\d]/g, '')}` },
+  { icon: MessageCircle, label: 'Messenger', value: contact.messenger && 'Send us a message', href: contact.messenger },
+].filter((link) => link.value);
 
 const ICON = { 'aria-hidden': true, size: 28, strokeWidth: 1.5 } as const;
 
@@ -322,6 +333,29 @@ export function LandingPage() {
             ))}
           </div>
         </section>
+
+        <section id="inquire" className="lp-section lp-wrap" aria-labelledby="inquire-title">
+          <div className="lp-inquire">
+            <div>
+              <div className="lp-intro" data-reveal="rise">
+                <p className="lp-label lp-eyebrow">Inquiries</p>
+                <Heading id="inquire">Want this for your wedding?</Heading>
+                <p>Tell us your date and what you need. We will reply by email.</p>
+              </div>
+              {CONTACT_LINKS.length > 0 && (
+                <ul className="lp-contact">
+                  {CONTACT_LINKS.map(({ icon: Icon, label, value, href }) => (
+                    <li key={label}>
+                      <a href={href}><Icon {...ICON} /><span><span className="lp-small">{label}</span>{value}</span></a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {contactIsSample && <p className="lp-small lp-contact-note">Sample contact details, shown on this computer only. Enter the real ones in contact.ts.</p>}
+            </div>
+            <InquiryForm />
+          </div>
+        </section>
       </main>
 
       <div id="landing-end" className="lp-end landing-dark">
@@ -331,7 +365,12 @@ export function LandingPage() {
               <span>Open </span><span>the </span><span>invitation.</span>
             </h2>
             <p>See the wedding website as your guests would.</p>
-            <DemoButton />
+            <div className="lp-closing-actions">
+              <DemoButton />
+              <a href="#inquire" className="lp-btn lp-btn-secondary">
+                Send an inquiry<ArrowRight aria-hidden size={20} strokeWidth={1.5} />
+              </a>
+            </div>
           </div>
         </section>
         <footer className="lp-footer lp-wrap">
@@ -351,6 +390,9 @@ export function LandingPage() {
               </ul>
             ))}
           </nav>
+          <p className="lp-footer-credit">
+            Powered by <a href="https://triqova.com" target="_blank" rel="noopener">Triqova</a>
+          </p>
         </footer>
       </div>
       <LandingBehavior />

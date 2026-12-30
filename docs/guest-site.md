@@ -390,6 +390,17 @@ product to people without an invitation. Static, no Firestore.
   coming from `/`). Nothing is written to Firestore and no other event has the
   rules. Without a choice the demo keeps its own theme. Colors only: the demo's
   dress code swatches and photos are content and do not change.
+- **Footer credit:** "Powered by Triqova", linked to `https://triqova.com` (new tab).
+- **Inquiries** (`#inquire`, linked from the menu, footer and closing area).
+  `InquiryForm` sends name, email, optional mobile and wedding date, and a
+  message through `sendInquiry` (`src/app/actions/inquiry.ts`) to
+  `INQUIRY_EMAIL`, or to `GMAIL_USER` when that is empty, with the visitor as
+  reply-to. Nothing is stored and the visitor gets no copy. Limits: 3 per
+  visitor and 20 in total per hour, counted in memory per server instance, plus
+  a hidden trap field. If the email fails the form says so and keeps the text.
+  Contact details beside it come from `contact.ts`; empty ones are hidden. While
+  all are empty the dev server shows labelled samples and the live site none.
+  They are public, so the privacy rule above covers them.
 - **Look:** light page, Cinzel + Inter, own tokens (see "Landing page tokens" in
   `docs/conventions.md`). Tested from 320 to 1920 px.
 - **Motion:** the hero text rises once in CSS; the rest uses `reveals.ts`

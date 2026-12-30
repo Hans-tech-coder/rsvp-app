@@ -13,11 +13,13 @@ page" in `docs/guest-site.md`).
 | Feature | Files |
 | --- | --- |
 | Route, title, description, link preview (`public/landing/link-preview.jpg`) | `src/app/page.tsx` |
-| All sections and their copy (hero, RSVP steps, sample wedding, guest pages, gifts, design, organizer table, questions, closing, footer) | `src/components/landing/LandingPage.tsx`, styles `landing.css` (`lp-*`), tokens `:root:has(.landing)` / `.landing-dark` in `src/app/globals.css` |
+| All sections and their copy (hero, RSVP steps, sample wedding, guest pages, gifts, design, organizer table, questions, inquiries, closing, footer) | `src/components/landing/LandingPage.tsx`, styles `landing.css` (`lp-*`), tokens `:root:has(.landing)` / `.landing-dark` in `src/app/globals.css` |
 | Fixed menu pill, menu panel below 1100 px, current section | `LandingNav.tsx` |
 | Row of demo screenshots, centered on Welcome | `DemoStrip.tsx` |
 | Palette picker (radio buttons; colors from `THEME_PRESETS`); the choice opens `/demo` in that palette, in that browser only | `PalettePicker.tsx`, `src/lib/demoPalette.ts` (+ `.test.ts`), `src/components/DemoPalette.tsx` (mounted by `EventSite` for `demo` only) |
 | Scroll reveals (play once), focus on the heading after an in-page link | `reveals.ts`, `LandingBehavior.tsx` |
+| Inquiry form (emails the owner; nothing stored), its checks and hourly limit | `InquiryForm.tsx`, `src/app/actions/inquiry.ts` (`sendInquiry`), `src/lib/inquiry.ts` (+ `.test.ts`) |
+| Contact details beside the form (email, phone, Messenger) | `src/components/landing/contact.ts` |
 | Images: hero photo, demo screenshots, sample photos | `public/landing/` |
 
 ## Guest site (`/<eventId>`)

@@ -22,7 +22,7 @@ export async function claimGift(
     const selectionRef = getAdminDb().collection(paths.giftSelections(eventId)).doc();
 
     await getAdminDb().runTransaction(async (transaction) => {
-      const giftDoc = await transaction.get(giftRef);
+      const [giftDoc, event] = await transaction.getAll(giftRef, getAdminDb().doc(paths.event(eventId)));
 
       if (!giftDoc.exists) {
         throw new Error('Gift not found');
@@ -33,6 +33,9 @@ export async function claimGift(
       if (giftData.isFull || giftData.currentCount >= giftData.maxCount) {
         throw new Error('This gift has already been fully claimed.');
       }
+
+      // The public demo saves nothing a visitor types and its gifts never run out (same as submitRsvp).
+      if (event.get('demo') === true) return;
 
       const newClaimCount = giftData.currentCount + 1;
       const isNowFull = newClaimCount >= giftData.maxCount;

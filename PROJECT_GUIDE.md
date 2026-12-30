@@ -83,7 +83,8 @@ node scripts/migrate-members-f10.js [--write | --verify] [--event <id>] [--role 
 `FIREBASE_ADMIN_CLIENT_EMAIL`, `FIREBASE_ADMIN_PRIVATE_KEY`, `BLOB_READ_WRITE_TOKEN`
 (from the connected Blob store, `vercel env pull`), and `GMAIL_USER` +
 `GMAIL_APP_PASSWORD` (sender for RSVP confirmation emails; optional, emails are
-skipped without them). Optional, not secret: `NEXT_PUBLIC_DEFAULT_EVENT_ID`
+skipped without them). Optional: `INQUIRY_EMAIL` (server-only; where landing page
+inquiries go, default `GMAIL_USER`). Optional, not secret: `NEXT_PUBLIC_DEFAULT_EVENT_ID`
 (the main event: admin fallback, cannot be renamed, archived or
 deleted; default `hans-and-czay`; `/` does not use it) and `NEXT_PUBLIC_SITE_URL` (public
 address for links that leave the site; on Vercel the production domain is used
@@ -122,7 +123,7 @@ src/
       dashboard|invites|guests|gifts|registry|login/
   components/
     DemoPalette.tsx          /demo only: shows the palette picked on the landing page (that browser only)
-    landing/                 the landing page at /: LandingPage (sections, copy), LandingNav, DemoStrip, PalettePicker, LandingBehavior + reveals.ts, landing.css; images in public/landing/
+    landing/                 the landing page at /: LandingPage (sections, copy), LandingNav, DemoStrip, PalettePicker, InquiryForm, contact.ts (public contact details), LandingBehavior + reveals.ts, landing.css; images in public/landing/
     screens/                 one file per guest screen (+ GiftSelectionModal, LoadingScreen)
     ui/                      reusable visual pieces (TextsReveal, RevealImage, sliders, gallery…)
     effects/                 TwinkleSparks, FallingPetals (404 page), WeddingCursor, DepthParallaxScene
@@ -163,6 +164,7 @@ src/
   lib/mapEmbed.ts            venue map link -> URL the map window can frame (+ .test.ts)
   lib/downloadProxy.ts       URL allowlist + filename sanitizer for /api/download (+ .test.ts)
   lib/email/sendRsvpConfirmation.ts   guest RSVP confirmation email (server only)
+  lib/inquiry.ts             landing page inquiry form: checks, hourly limit, email to the owner (+ .test.ts); sent by app/actions/inquiry.ts
   lib/email/sender.ts        sendEmail: Gmail SMTP today, the place for a transactional provider (server only)
   lib/email/emailSettings.ts an event's sender name + reply-to (settings/email) (+ .test.ts)
   types/index.ts             Guest, RegistryGift, GiftSelection, AdminUser

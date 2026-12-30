@@ -172,6 +172,9 @@ read it on the Team page.
 
 - `FIREBASE_ADMIN_*` are server-only. Never import `src/lib/firebase/admin.ts`
   from a `'use client'` file.
+- `sendInquiry` (landing page) is public and uses the same Gmail account and daily
+  limit as the RSVP emails. It mails only the owner; its hourly caps are in memory
+  per server instance (`src/lib/inquiry.ts`), so they slow abuse, not stop it.
 - `GMAIL_USER` / `GMAIL_APP_PASSWORD` (RSVP confirmation sender) are server-only;
   the password is a Google App Password, never the account login password.
 - `NEXT_PUBLIC_FIREBASE_*` are public by design (they ship to the browser).

@@ -28,7 +28,7 @@ when you find or fix one of these.
 - Public demo at `/demo` (Dec 2026): a separate event with a made-up couple,
   on the same code and design as every event. The code screen has `TRYME2`
   filled in; demo codes never run out, and an RSVP there is neither saved nor
-  emailed (`demo: true` on the event doc). Gift claims are saved and need no code.
+  emailed (`demo: true` on the event doc). A gift claim there is not saved either.
   `node scripts/seed-demo-event.mjs --write` resets it; move its date (`START`
   and the texts that name it) before 2027-12-18. The Welcome 3D effect is off
   there (no depth map for its photo). "Exit demo" at the bottom left leads to `/`.
@@ -58,6 +58,7 @@ when you find or fix one of these.
 | Issue | Where | Notes |
 | --- | --- | --- |
 | The production address contains the first couple's names | Vercel domain; `getSiteUrl()` | Visible in the browser and in the landing page's link-preview URLs. Needs a neutral domain, then `NEXT_PUBLIC_SITE_URL` |
+| Landing page shows no contact details, only the inquiry form | `src/components/landing/contact.ts` | Enter the business email, phone or Messenger link; not an address with a couple's names |
 | Landing page, 404 and admin show the default Next.js tab icon | `src/app/favicon.ico` | Event pages use their own logo. Needs a brand icon |
 | Welcome 3D scene fetches the photo twice | `DepthParallaxScene.tsx` loads the raw Blob URL; the loader preloads the `next/image` srcset URL | ~220 KB extra on first visit. Feed the scene the same optimized URL to share the cache |
 | Unused Blob files are deleted only once the cron runs | `src/app/api/cron/blob-cleanup/route.ts`, `vercel.json` | Needs `CRON_SECRET` in Vercel (not set on 2026-10-16); until then only an owner's Delete on the Settings page removes them. The first dry run (2026-10-16, read only) found 4 unused files (old `images/our-story-*`, 0.4 MB) of 61; nothing was deleted |

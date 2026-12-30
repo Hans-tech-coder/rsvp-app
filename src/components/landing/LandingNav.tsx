@@ -11,6 +11,7 @@ const LINKS = [
   { id: 'registry', label: 'Gifts' },
   { id: 'design', label: 'Design' },
   { id: 'questions', label: 'Questions' },
+  { id: 'inquire', label: 'Inquire' },
 ];
 
 /** The dark pill fixed at the top: all links from 1100px, a menu panel below that. */
